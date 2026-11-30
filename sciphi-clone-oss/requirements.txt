@@ -1,0 +1,6 @@
+# Core prototype runs with Python 3.10+ standard library only for zero-friction reproducibility.
+# Optional production integrations (uncomment to enable live Neo4j & Qiskit Aer backends):
+# neo4j>=5.18.0
+# qiskit>=1.1.0
+# qiskit-aer>=0.14.0
+# pytest>=8.0.0

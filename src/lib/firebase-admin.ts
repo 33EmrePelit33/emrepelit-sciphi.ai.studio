@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { initializeApp, getApps } from 'firebase-admin/app';
-import { getAuth } from 'firebase-admin/auth';
+import type { Auth } from 'firebase-admin/auth';
 
 function resolveFirebaseProjectId(): string | undefined {
   try {
@@ -18,9 +17,20 @@ function resolveFirebaseProjectId(): string | undefined {
   return process.env.GOOGLE_CLOUD_PROJECT || process.env.GCLOUD_PROJECT || undefined;
 }
 
-if (!getApps().length) {
-  const projectId = resolveFirebaseProjectId();
-  initializeApp(projectId ? { projectId } : {});
-}
+let cachedAdminAuthPromise: Promise<Auth> | null = null;
 
-export const adminAuth = getAuth();
+export function getAdminAuth(): Promise<Auth> {
+  if (!cachedAdminAuthPromise) {
+    cachedAdminAuthPromise = Promise.all([
+      import('firebase-admin/app'),
+      import('firebase-admin/auth'),
+    ]).then(([{ initializeApp, getApps }, { getAuth }]) => {
+      if (!getApps().length) {
+        const projectId = resolveFirebaseProjectId();
+        initializeApp(projectId ? { projectId } : {});
+      }
+      return getAuth();
+    });
+  }
+  return cachedAdminAuthPromise;
+}

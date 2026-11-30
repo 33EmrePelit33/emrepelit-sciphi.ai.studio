@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sciphi-clone"
+version = "0.2.0"
+description = "Open-source prototype combining Butlin et al. (2023/2025) computational consciousness indicator auditing, Neo4j/LightRAG hybrid knowledge graph retrieval, and Qiskit/OpenQASM 3.0 quantum circuit verification."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+  { name = "Emre Pelit", email = "emrepelit39@gmail.com" }
+]
+keywords = ["philosophy-of-science", "consciousness-indicators", "lightrag", "neo4j", "qiskit", "openqasm"]
+dependencies = []
+
+[project.optional-dependencies]
+neo4j = ["neo4j>=5.18.0"]
+quantum = ["qiskit>=1.1.0", "qiskit-aer>=0.14.0"]
+dev = ["pytest>=8.0.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

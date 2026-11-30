@@ -13,6 +13,7 @@ import {
   Eye,
   EyeOff,
   FileBadge,
+  FileText,
   Film,
   Globe,
   Keyboard,
@@ -28,6 +29,7 @@ import {
   Sparkles,
   Upload,
   Volume2,
+  Zap,
 } from 'lucide-react';
 import {
   AnalyticsMeasurementEvent,
@@ -37,11 +39,16 @@ import {
   ArticleStatsBoost,
   CloudSnapshot,
   DynamicGatewayConfig,
+  EditorialTrack,
   LanguageCode,
   Network301Node,
   NetworkPublication,
   SiteMeasuredAnalytics,
 } from './types';
+import { FLAGSHIP_ARTICLES, FLAGSHIP_CORPUS_STATS } from './data/flagshipCorpus';
+import { syncVerifiableAnalyticsScripts } from './lib/verifiableAnalytics';
+import { getCanonicalOrigin } from './utils/canonicalConfig';
+import { SciPhiCloneOpenSourcePanel } from './components/SciPhiCloneOpenSourcePanel';
 import {
   ACTIVE_LIVE_WEBSITES,
   buildScientificPlateDataUri,
@@ -70,13 +77,22 @@ import { PWAInstallButton, OfflineIndicator } from './components/PWAInstallButto
 import { MathFormula } from './components/MathFormula';
 import { ArticleStickyToc } from './components/ArticleStickyToc';
 import { UserAuthButton } from './components/UserAuthButton';
+import { SciPhiMotionEmblem } from './components/SciPhiMotionEmblem';
 import { signInWithPopup, type User as FirebaseUser } from 'firebase/auth';
 import { auth as firebaseClientAuth, googleAuthProvider } from './lib/firebase';
 import type { VideoWatchProgressPayload } from './components/ArticleExplainerVideo';
 import type { GovernanceTab } from './components/GovernanceLegalModal';
 import { computeArticleScientificAnalysis } from './utils/articleAnalysisEngine';
 import { computeCorpusReadAnalytics } from './utils/articleReadAnalyticsEngine';
-import { ArticleReadershipIntelligencePanel } from './components/ArticleReadershipIntelligencePanel';
+import { buildRecursiveArticleTaxonomy } from './utils/recursiveTopicTaxonomy';
+import { buildCorpusPriorityQueueIndex } from './utils/articlePriorityQueue';
+import { TopicDiscoveryNavigator } from './components/TopicDiscoveryNavigator';
+import { SameLevelTaxonomyArticles } from './components/SameLevelTaxonomyArticles';
+import { ArticlePriorityQueuePanel } from './components/ArticlePriorityQueuePanel';
+import { ArticleUniqueVisual } from './components/ArticleUniqueVisual';
+import { ArticleTopicAnimation } from './components/ArticleTopicAnimation';
+import { ArticleStructuredCompanion } from './components/ArticleStructuredCompanion';
+import { FounderLockedIndexingModal } from './components/FounderLockedIndexingModal';
 
 // Performance: Lazy-load heavy interactive article sub-modules so initial JS bundle & hydration stay fast
 const ScientificPlate = lazy(() =>
@@ -127,9 +143,6 @@ const ControlAndCloudPanel = lazy(() =>
 const EmrePelitCVMenu = lazy(() =>
   import('./components/EmrePelitCVMenu').then((m) => ({ default: m.EmrePelitCVMenu }))
 );
-const GlobalIndexingAndSocialHub = lazy(() =>
-  import('./components/GlobalIndexingAndSocialHub').then((m) => ({ default: m.GlobalIndexingAndSocialHub }))
-);
 const ArticleAnalysisModal = lazy(() =>
   import('./components/ArticleAnalysisModal').then((m) => ({ default: m.ArticleAnalysisModal }))
 );
@@ -157,6 +170,11 @@ const KeyboardShortcutsModal = lazy(() =>
 const TopicSeparatorConceptMap = lazy(() =>
   import('./components/TopicSeparatorConceptMap').then((m) => ({ default: m.TopicSeparatorConceptMap }))
 );
+const ProjectsShowcaseSection = lazy(() =>
+  import('./components/ProjectsShowcaseSection').then((m) => ({ default: m.ProjectsShowcaseSection }))
+);
+import type { ProjectChapterTab } from './components/ProjectsShowcaseSection';
+import { RESEARCH_PROJECTS } from './data/projectsData';
 import {
   KvkkConsentBanner,
   KvkkConsentState,
@@ -1192,24 +1210,13 @@ export default function App() {
     }
     return 'tr';
   });
-  const [articles, setArticles] = useState<Article[]>(() =>
-    INITIAL_BLOGGER_ARTICLES.map((a) => {
-      const detected =
-        a.sourceLang ||
-        detectEntrySourceLanguage(
-          getLocalizedText(a.title, 'tr'),
-          getLocalizedText(a.abstract, 'tr')
-        );
-      return {
-        ...a,
-        sourceLang: detected,
-        canonicalHubUrl: `https://emrepelit-sciphi.ai.studio${getLocalizedArticlePath(
-          detected,
-          a.slug
-        )}`,
-      };
-    })
-  );
+  const [articles, setArticles] = useState<Article[]>(() => {
+    const canonicalOrigin = getCanonicalOrigin();
+    return FLAGSHIP_ARTICLES.map((a) => ({
+      ...a,
+      canonicalHubUrl: `${canonicalOrigin}${getLocalizedArticlePath(a.sourceLang || 'tr', a.slug)}`,
+    }));
+  });
   const workClustersData = useMemo(() => buildArticleWorkClusters(articles), [articles]);
   const corpusMetrics = useMemo(() => computeCorpusCountMetrics(articles), [articles]);
   const distinctWorksCount = corpusMetrics.distinctOriginalCount;
@@ -1226,7 +1233,8 @@ export default function App() {
     }
     return 'corpus';
   });
-  const [showAllLanguagesCorpus, setShowAllLanguagesCorpus] = useState<boolean>(false);
+  const [showAllLanguagesCorpus, setShowAllLanguagesCorpus] = useState<boolean>(true);
+  const [selectedEditorialTrack, setSelectedEditorialTrack] = useState<'ALL' | EditorialTrack>('ALL');
   const [kvkkConsent, setKvkkConsent] = useState<KvkkConsentState>(() => {
     if (typeof window !== 'undefined') {
       try {
@@ -1442,8 +1450,8 @@ export default function App() {
     cumulativeReadsAfter?: number;
   }>({
     timestamp: '',
-    targetDomain: 'ALL_10_SITES',
-    summary: 'Canlı Senkron Olayı Aktif: Her Yeni Görüntülenme ve Veri Girişinde Kümülatif Toplam Anında Güncellenir',
+    targetDomain: 'emrepelit-sciphi.ai.studio',
+    summary: 'Doğrulanabilir Analitik Modu Aktif (GA4 / Plausible / Umami / GSC — 1:1 Gerçek Oturum Ölçümü)',
     syncSeq: 1,
     viewsDelta: 0,
     readsDelta: 0,
@@ -1487,6 +1495,21 @@ export default function App() {
   const [navCvDropdownOpen, setNavCvDropdownOpen] = useState<boolean>(false);
   const [navAboutDropdownOpen, setNavAboutDropdownOpen] = useState<boolean>(false);
   const [cvSectionOpen, setCvSectionOpen] = useState<boolean>(true);
+  const [projectExternalNav, setProjectExternalNav] = useState<{
+    projectId?: string;
+    tab?: ProjectChapterTab;
+    nonce: number;
+  }>({ nonce: 0 });
+  const handleJumpToProject = useCallback((projectId: string, tab: ProjectChapterTab = 'overview') => {
+    setProjectExternalNav((prev) => ({
+      projectId,
+      tab,
+      nonce: prev.nonce + 1,
+    }));
+    setTimeout(() => {
+      document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  }, []);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const aboutDropdownRef = useRef<HTMLDivElement | null>(null);
   const mobileAboutToggleRef = useRef<HTMLButtonElement | null>(null);
@@ -1502,12 +1525,11 @@ export default function App() {
     newPostAlert: string | null;
   }>({
     syncing: false,
-    lastSyncedAt: '2026-11-14 21:40 UTC',
-    liveCount: 316,
-    totalBloggerCount: 316,
-    blogTitle: 'Emre Pelit — Sci-Phil Bilim, Felsefe ve Simülasyon Arşivi',
-    latestDetectedTitle:
-      'The Conventional Monotony of Human Comprehension, the Silicon-Based Equivalent of Biological Processes, and the Incomprehensibility of Human Beings',
+    lastSyncedAt: '2026-11-30 UTC',
+    liveCount: FLAGSHIP_ARTICLES.length,
+    totalBloggerCount: FLAGSHIP_ARTICLES.length,
+    blogTitle: 'Emre Pelit — Sci-Phil Bağımsız Bilim Felsefesi & Teknik Tasarım Arşivi',
+    latestDetectedTitle: FLAGSHIP_ARTICLES[0]?.title.tr || 'Amiral Gemisi Külliyat',
     newPostAlert: null,
   });
 
@@ -1555,14 +1577,10 @@ export default function App() {
   // Pop-up Full Article Analysis Modal state & Opening Screen Quick Selector state
   const [activeModalAnalysisArticle, setActiveModalAnalysisArticle] = useState<Article | null>(null);
   const [heroSelectedAnalysisArticleId, setHeroSelectedAnalysisArticleId] = useState<string>('');
-  const [analyticsPanelOpen, setAnalyticsPanelOpen] = useState<boolean>(() => {
-    if (typeof window !== 'undefined') {
-      const h = window.location.hash.toLowerCase();
-      const tabParam = new URLSearchParams(window.location.search).get('tab')?.toLowerCase();
-      return h === '#analytics' || h === '#analytics-panel' || tabParam === 'stats' || tabParam === 'analytics';
-    }
-    return false;
-  });
+  // Statistics ONLY open when the topmost Analytics button in the header is clicked
+  const [analyticsPanelOpen, setAnalyticsPanelOpen] = useState<boolean>(false);
+  // Dedicated Founder-Locked Indexing Window Modal (ONLY opened via its dedicated Founder-Locked button)
+  const [indexingModalOpen, setIndexingModalOpen] = useState<boolean>(false);
 
   const [governanceTab, setGovernanceTab] = useState<GovernanceTab>(() => {
     if (typeof window !== 'undefined') {
@@ -1620,6 +1638,18 @@ export default function App() {
       // ignore
     }
     return 'archival';
+  });
+  const [uxReducedMotion, setUxReducedMotion] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          return true;
+        }
+      } catch {
+        // ignore matchMedia error
+      }
+    }
+    return false;
   });
   const [groupMultilingualWorks, setGroupMultilingualWorks] = useState<boolean>(false);
   const [printingArticleId, setPrintingArticleId] = useState<string | null>(null);
@@ -1688,7 +1718,13 @@ export default function App() {
   });
   const [showOnlyBookmarked, setShowOnlyBookmarked] = useState<boolean>(false);
 
-  // Persist E2 reading comfort preferences to localStorage ONLY after explicit KVKK/GDPR consent (ePrivacy Art. 5(3))
+  // Persist E2 reading comfort preferences & load verifiable analytics strictly after explicit KVKK/GDPR consent
+  useEffect(() => {
+    syncVerifiableAnalyticsScripts(
+      kvkkConsent.status === 'accepted' && Boolean(kvkkConsent.analytics)
+    );
+  }, [kvkkConsent.status, kvkkConsent.analytics]);
+
   useEffect(() => {
     if (kvkkConsent.status !== 'accepted') return;
     try {
@@ -2103,20 +2139,12 @@ export default function App() {
         }
       }
     };
-    const handleHashChange = () => {
-      const h = window.location.hash.toLowerCase();
-      if (h === '#analytics' || h === '#analytics-panel') {
-        setAnalyticsPanelOpen(true);
-      }
-    };
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('hashchange', handleHashChange);
     handleScroll();
     return () => {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('hashchange', handleHashChange);
     };
   }, [showToast]);
 
@@ -2134,20 +2162,15 @@ export default function App() {
     }
   }, []);
 
-  const handleInstantGlobalIndexAndScroll = () => {
-    setIndexingTriggerCount((prev) => prev + 1);
-    document.getElementById('indexing-social')?.scrollIntoView({ behavior: 'smooth' });
-  };
+  const taxonomyTree = useMemo(
+    () => buildRecursiveArticleTaxonomy(articles, language),
+    [articles, language]
+  );
 
-  const handleQueueAllArticlesIndividuallyAndScroll = () => {
-    setQueueAllTriggerCount((prev) => prev + 1);
-    document.getElementById('per-article-browser-queue')?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  const handleQueueSingleArticleIndividually = (articleId: string) => {
-    setSingleArticleQueueTarget({ id: articleId, triggerId: Date.now() });
-    document.getElementById('per-article-browser-queue')?.scrollIntoView({ behavior: 'smooth' });
-  };
+  const priorityQueueIndex = useMemo(
+    () => buildCorpusPriorityQueueIndex(articles, taxonomyTree, language),
+    [articles, taxonomyTree, language]
+  );
 
   const t = UI_TEXT[language];
   const currentLangMeta = getLanguageMeta(language);
@@ -2273,7 +2296,7 @@ export default function App() {
         oembedEl.setAttribute('href', `${CANONICAL_ORIGIN}/oembed.json?url=${encodeURIComponent(canonicalHref)}`);
       }
 
-      // Dynamically synchronize reciprocal hreflang alternate links across all 12 world languages + x-default
+      // Dynamically synchronize symmetrical reciprocal hreflang alternate links across all 23 canonical languages + x-default
       document
         .querySelectorAll('link[rel="alternate"][hreflang]')
         .forEach((el) => el.parentNode?.removeChild(el));
@@ -2287,28 +2310,26 @@ export default function App() {
       };
 
       if (matchedArticle) {
-        const cluster = workClustersData.clusterByArticleId[matchedArticle.id];
+        // Every article has its own separate self-canonical URL in all 23 languages using its canonical slug
         WORLD_LANGUAGES.forEach((wl) => {
-          const sibArt = cluster?.byLang?.[wl.code] || matchedArticle;
           appendHreflangLink(
             wl.code,
-            `${CANONICAL_ORIGIN}${getLocalizedArticlePath(wl.code, sibArt.slug)}`
+            `${CANONICAL_ORIGIN}${getLocalizedArticlePath(wl.code, matchedArticle.slug)}`
           );
         });
-        const xDefArticle =
-          cluster?.byLang?.tr || cluster?.byLang?.en || matchedArticle;
         const xDefLang =
-          xDefArticle.sourceLang ||
+          matchedArticle.sourceLang ||
           detectEntrySourceLanguage(
-            getLocalizedText(xDefArticle.title, 'tr'),
-            getLocalizedText(xDefArticle.abstract, 'tr')
+            getLocalizedText(matchedArticle.title, 'tr'),
+            getLocalizedText(matchedArticle.abstract, 'tr')
           );
         appendHreflangLink(
           'x-default',
-          `${CANONICAL_ORIGIN}${getLocalizedArticlePath(xDefLang, xDefArticle.slug)}`
+          `${CANONICAL_ORIGIN}${getLocalizedArticlePath(xDefLang, matchedArticle.slug)}`
         );
       } else {
-        CANONICAL_12_LANGS.forEach((langCode) => {
+        WORLD_LANGUAGES.forEach((wl) => {
+          const langCode = wl.code;
           appendHreflangLink(
             langCode,
             isArchivePage
@@ -2481,8 +2502,7 @@ export default function App() {
     if (typeof document === 'undefined') return;
 
     const allowExternalFonts =
-      kvkkConsent.status === 'accepted' &&
-      Boolean(kvkkConsent.externalFonts || kvkkConsent.externalTelemetry);
+      kvkkConsent.status === 'accepted' && Boolean(kvkkConsent.externalFonts);
 
     const existingFontsLink = document.getElementById('sciphil-google-fonts-optin');
     if (allowExternalFonts) {
@@ -2491,7 +2511,7 @@ export default function App() {
         link.id = 'sciphil-google-fonts-optin';
         link.rel = 'stylesheet';
         link.href =
-          'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap';
+          'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap';
         document.head.appendChild(link);
       }
     } else if (existingFontsLink) {
@@ -2620,7 +2640,6 @@ export default function App() {
 
     if (targetTab === 'stats' || targetTab === 'analytics') {
       setActiveTab('stats');
-      setAnalyticsPanelOpen(true);
       return;
     }
     if (targetTab === 'automation' || targetTab === 'ai-studio') {
@@ -2628,6 +2647,51 @@ export default function App() {
       setTimeout(() => {
         document.getElementById('ai-studio')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 120);
+      return;
+    }
+    const isProjectsPath =
+      pathParts[0]?.toLowerCase() === 'projects' ||
+      pathParts[1]?.toLowerCase() === 'projects';
+    if (
+      isProjectsPath ||
+      targetTab === 'projects' ||
+      targetTab === 'sciphi-clone' ||
+      targetTab === 'holo-kapu' ||
+      rawHash === 'projects' ||
+      rawHash === 'sciphi-clone' ||
+      rawHash === 'holo-kapu' ||
+      rawHash === 'project-holo-kapu'
+    ) {
+      const projIdx = pathParts.findIndex((p) => p.toLowerCase() === 'projects');
+      const slugFromPath = projIdx >= 0 ? pathParts[projIdx + 1]?.toLowerCase() : undefined;
+      const viewFromQuery = (params.get('view') || '').toLowerCase();
+      const targetProjectId =
+        slugFromPath === 'holo-kapu' ||
+        targetTab === 'holo-kapu' ||
+        rawHash === 'holo-kapu' ||
+        rawHash === 'project-holo-kapu'
+          ? 'holo-kapu'
+          : slugFromPath === 'sciphi-clone' || targetTab === 'sciphi-clone' || rawHash === 'sciphi-clone'
+          ? 'sciphi-clone'
+          : undefined;
+      const requestedTab: ProjectChapterTab | undefined =
+        viewFromQuery === 'media' || viewFromQuery === 'video' || viewFromQuery === 'audio'
+          ? 'media'
+          : viewFromQuery === 'simulator' || viewFromQuery === 'architecture'
+          ? 'architecture'
+          : viewFromQuery === 'pdf'
+          ? 'pdf'
+          : undefined;
+      if (targetProjectId || requestedTab) {
+        setProjectExternalNav((prev) => ({
+          projectId: targetProjectId || prev.projectId,
+          tab: requestedTab || 'overview',
+          nonce: prev.nonce + 1,
+        }));
+      }
+      setTimeout(() => {
+        document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 150);
       return;
     }
     if (targetTab === 'simulators') {
@@ -2946,11 +3010,19 @@ export default function App() {
         targetDomainOrAll === 'ALL_8_SITES';
       const currentSyncSeq = syncSeqRef.current++;
 
-      // If a specific article was viewed/read/cited/watched, update both articles state AND articleStatsBoosts synchronously
+      // If a specific article or project was viewed/read/cited/watched/simulated, update both articles state AND articleStatsBoosts synchronously
       let nextBoostsSnapshot = articleStatsBoostsRef.current;
       if (
         delta.targetArticleId &&
-        (rDelta > 0 || vDelta > 0 || cDelta > 0 || vpDelta > 0 || vsDelta > 0 || vcDelta > 0 || maxPosSec > 0)
+        (rDelta > 0 ||
+          vDelta > 0 ||
+          cDelta > 0 ||
+          vpDelta > 0 ||
+          vsDelta > 0 ||
+          vcDelta > 0 ||
+          maxPosSec > 0 ||
+          sDelta > 0 ||
+          amDelta > 0)
       ) {
         const targetId = delta.targetArticleId;
         const curB: ArticleStatsBoost = nextBoostsSnapshot[targetId] || {
@@ -2961,6 +3033,9 @@ export default function App() {
           videoWatchSeconds: 0,
           videoCompletions: 0,
           maxVideoPositionSec: 0,
+          simulatorRuns: 0,
+          audioMinutes: 0,
+          pdfDownloads: 0,
         };
         const updatedArtBoost: ArticleStatsBoost = {
           reads: curB.reads + rDelta,
@@ -2971,6 +3046,9 @@ export default function App() {
           videoCompletions: (curB.videoCompletions || 0) + vcDelta,
           maxVideoPositionSec: Math.max(curB.maxVideoPositionSec || 0, maxPosSec),
           videoDurationSec: Math.max(curB.videoDurationSec || 0, vDurSec),
+          simulatorRuns: (curB.simulatorRuns || 0) + sDelta,
+          audioMinutes: (curB.audioMinutes || 0) + amDelta,
+          pdfDownloads: curB.pdfDownloads || 0,
         };
         nextBoostsSnapshot = {
           ...nextBoostsSnapshot,
@@ -2987,6 +3065,9 @@ export default function App() {
             videoCompletions: 0,
             maxVideoPositionSec: 0,
             videoDurationSec: 0,
+            simulatorRuns: 0,
+            audioMinutes: 0,
+            pdfDownloads: 0,
           };
           return {
             ...prevBoosts,
@@ -3013,6 +3094,15 @@ export default function App() {
                 prevCur.videoDurationSec || 0,
                 vDurSec
               ),
+              simulatorRuns: Math.max(
+                updatedArtBoost.simulatorRuns || 0,
+                (prevCur.simulatorRuns || 0) + sDelta
+              ),
+              audioMinutes: Math.max(
+                updatedArtBoost.audioMinutes || 0,
+                (prevCur.audioMinutes || 0) + amDelta
+              ),
+              pdfDownloads: Math.max(updatedArtBoost.pdfDownloads || 0, prevCur.pdfDownloads || 0),
             },
           };
         });
@@ -3635,8 +3725,9 @@ export default function App() {
   const applyMonotonicServerAnalyticsSnapshot = useCallback(
     (data: any, applyConfigAndArticles = false) => {
       if (!data || typeof data !== 'object') return;
-      if (applyConfigAndArticles && Array.isArray(data?.articles) && data.articles.length >= 316) {
-        setArticles(data.articles as Article[]);
+      // Preserve the curated bilingual TR/EN flagship corpus; never overwrite with legacy 316+ multi-language duplicates.
+      if (applyConfigAndArticles && Array.isArray(data?.articles) && data.articles.length === 0) {
+        setArticles(FLAGSHIP_ARTICLES);
       }
 
       if (typeof data?.syncSeq === 'number' && data.syncSeq > syncSeqRef.current) {
@@ -3848,13 +3939,10 @@ export default function App() {
     ((scrollToArticles?: boolean, forceRefresh?: boolean, targetWebsiteDomain?: string) => Promise<void>) | null
   >(null);
 
-  // 1. Deferred parallel read-only corpus hydration right after first paint (eliminates sequential mount blocking)
+  // 1. Deferred cloud sync (keeps curated 26 TR/EN flagship works intact without importing legacy 322 duplicate posts)
   useEffect(() => {
     const startTimer = window.setTimeout(() => {
-      void Promise.allSettled([
-        syncCloudAnalyticsState(true),
-        Promise.resolve(handleSyncBloggerRef.current?.(false, false)),
-      ]);
+      void syncCloudAnalyticsState(false);
     }, 60);
     return () => window.clearTimeout(startTimer);
   }, [syncCloudAnalyticsState]);
@@ -4948,6 +5036,10 @@ export default function App() {
         }
       }
 
+      const matchesTrack =
+        selectedEditorialTrack === 'ALL' ||
+        (art.editorialTrack || 'philosophy-kalam') === selectedEditorialTrack;
+      if (!matchesTrack) continue;
       const matchesCat = selectedCategory === 'ALL' || art.category === selectedCategory;
       if (!matchesCat) continue;
       if (tokens.length === 0) {
@@ -4992,6 +5084,7 @@ export default function App() {
     showAllLanguagesCorpus,
     nativeLanguageArticleCount,
     primaryClusterArticleIds,
+    selectedEditorialTrack,
     selectedCategory,
     searchQuery,
     language,
@@ -5130,7 +5223,7 @@ export default function App() {
       dir={currentLangMeta.dir}
       className={`min-h-screen max-w-full overflow-x-clip ${surfaceThemeClass} ${typographyScaleClass} ${
         focusReadingMode ? 'ux-focus-mode' : ''
-      } flex flex-col transition-colors duration-200 ${
+      } ${uxReducedMotion ? 'sciphi-reduced-motion' : ''} flex flex-col transition-colors duration-200 ${
         isKvkkBannerVisible ? 'pb-28' : 'pb-14 md:pb-6'
       }`}
     >
@@ -5153,7 +5246,7 @@ export default function App() {
           </button>
         </div>
       )}
-      {/* Top Viewport Live Reading Progress Bar (0% - 100%) */}
+      {/* Top Viewport Live Reading Progress Bar (0% - 100%, GPU-Composited scaleX) */}
       <div
         role="progressbar"
         aria-label="Sayfa Okuma İlerlemesi"
@@ -5163,8 +5256,8 @@ export default function App() {
         className="fixed top-0 left-0 right-0 h-1 bg-stone-300/60 z-50 pointer-events-none"
       >
         <div
-          className="h-full bg-gradient-to-r from-[#1E3A8A] via-emerald-600 to-amber-500 transition-all duration-150"
-          style={{ width: `${readingProgress}%` }}
+          className="h-full w-full origin-left bg-gradient-to-r from-[#1E3A8A] via-emerald-600 to-amber-500 transition-transform duration-150 will-change-transform"
+          style={{ transform: `scaleX(${Math.max(0, Math.min(1, readingProgress / 100))})` }}
         />
       </div>
 
@@ -5212,6 +5305,16 @@ export default function App() {
             className="hover:text-[#1E3A8A] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
           >
             {t.nav.articles}
+          </a>
+          <a
+            href="#projects"
+            onClick={(e) => {
+              e.preventDefault();
+              document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            className="text-stone-900 font-semibold hover:text-[#1E3A8A] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+          >
+            {language === 'tr' ? 'Projeler' : 'Projects'}
           </a>
 
           {/* Interactive Dropdown Menu for Emre Pelit's CV & Exclusive Authorship */}
@@ -5487,6 +5590,19 @@ export default function App() {
             <BarChart3 className="w-3.5 h-3.5" />
             <span>{APP_CHROME_I18N[language].analyticsShort}</span>
           </button>
+          <button
+            type="button"
+            onClick={() => setIndexingModalOpen(true)}
+            title={
+              language === 'tr'
+                ? 'İndeksleme Penceresini Aç'
+                : 'Open Indexing Window'
+            }
+            className="inline-flex items-center gap-1 px-2.5 py-1 font-mono text-xs font-bold rounded-xs border transition-colors whitespace-nowrap shrink-0 cursor-pointer bg-[#F2EFE7] hover:bg-stone-200 text-[#1E3A8A] border-stone-300"
+          >
+            <Globe className="w-3.5 h-3.5 text-[#1E3A8A]" />
+            <span>{language === 'tr' ? 'İndeksleme Penceresi' : 'Indexing Window'}</span>
+          </button>
           <a
             href="#ai-studio"
             className="hover:text-[#1E3A8A] hover:underline underline-offset-4 transition-colors shrink-0"
@@ -5518,7 +5634,7 @@ export default function App() {
             onClick={() => setUxReadingTheme((prev) => (prev === 'dark' ? 'archival' : 'dark'))}
             title={uxReadingTheme === 'dark' ? 'Gündüz / Arşiv Kremi Moduna Geç' : 'Gece Moduna Geç (Koyu Okuma Yüzeyi)'}
             aria-label={uxReadingTheme === 'dark' ? 'Gündüz Moduna Geç' : 'Gece Moduna Geç'}
-            className={`inline-flex items-center gap-1 px-2.5 py-2 text-xs font-mono font-semibold rounded-sm border transition-colors cursor-pointer ${
+            className={`sciphi-btn-press inline-flex items-center gap-1 px-2.5 py-2 text-xs font-mono font-semibold rounded-sm border transition-colors cursor-pointer ${
               uxReadingTheme === 'dark'
                 ? 'bg-amber-400 text-slate-950 border-amber-500'
                 : 'bg-white text-stone-800 border-stone-300 hover:bg-stone-100'
@@ -5526,6 +5642,47 @@ export default function App() {
           >
             <Moon aria-hidden="true" className="w-3.5 h-3.5" />
             <span className="hidden xl:inline">{uxReadingTheme === 'dark' ? 'Gece: Açık' : 'Gece'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setUxReducedMotion((prev) => {
+                const next = !prev;
+                showToast(
+                  next
+                    ? language === 'tr'
+                      ? 'Azaltılmış hareket modu etkinleştirildi (WCAG 2.1 AAA).'
+                      : 'Reduced motion enabled (WCAG 2.1 AAA).'
+                    : language === 'tr'
+                      ? 'Bilimsel ve editöryal animasyonlar etkinleştirildi.'
+                      : 'Scientific & editorial animations enabled.'
+                );
+                return next;
+              });
+            }}
+            aria-pressed={uxReducedMotion}
+            title={
+              uxReducedMotion
+                ? 'Animasyonları Aç (Bilimsel & Editöryal Hareketler)'
+                : 'Animasyonları Duraklat (Azaltılmış Hareket · WCAG 2.1 AAA)'
+            }
+            aria-label={uxReducedMotion ? 'Animasyonları Aç' : 'Azaltılmış Hareket Modu'}
+            className={`sciphi-btn-press inline-flex items-center gap-1 px-2.5 py-2 text-xs font-mono font-semibold rounded-sm border transition-colors cursor-pointer ${
+              uxReducedMotion
+                ? 'bg-stone-900 text-white border-stone-900'
+                : 'bg-white text-stone-800 border-stone-300 hover:bg-stone-100'
+            }`}
+          >
+            <Sparkles aria-hidden="true" className="w-3.5 h-3.5 text-[#1E3A8A]" />
+            <span className="hidden 2xl:inline">
+              {uxReducedMotion
+                ? language === 'tr'
+                  ? 'Hareket: Kapalı'
+                  : 'Motion: Off'
+                : language === 'tr'
+                  ? 'Animasyon'
+                  : 'Motion'}
+            </span>
           </button>
           <UserAuthButton language={language} onAuthChange={handleFirebaseAuthChange} />
           <PWAInstallButton
@@ -5556,6 +5713,16 @@ export default function App() {
               className={`w-3.5 h-3.5 transition-transform ${navAboutDropdownOpen ? 'rotate-180' : ''}`}
             />
           </button>
+          <a
+            href="#projects"
+            onClick={(e) => {
+              e.preventDefault();
+              document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            className="md:hidden inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-[#1E3A8A] bg-white border border-stone-300 hover:bg-stone-100 rounded-sm whitespace-nowrap"
+          >
+            {language === 'tr' ? 'Projeler' : 'Projects'}
+          </a>
           <a
             href="#interactive-arena"
             onClick={(e) => {
@@ -5604,6 +5771,14 @@ export default function App() {
           >
             <BarChart3 className="w-3.5 h-3.5" />
             <span>{APP_CHROME_I18N[language].analyticsShort}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setIndexingModalOpen(true)}
+            className="md:hidden inline-flex items-center gap-1 px-3 py-2 text-xs font-mono font-bold rounded-sm border cursor-pointer bg-[#F2EFE7] text-[#1E3A8A] border-stone-300"
+          >
+            <Globe className="w-3.5 h-3.5 text-[#1E3A8A]" />
+            <span>{language === 'tr' ? 'İndeksleme' : 'Indexing'}</span>
           </button>
           <a
             href="#control-cloud"
@@ -5689,83 +5864,38 @@ export default function App() {
               <ExternalLink className="w-3 h-3" />
             </a>
             <span aria-hidden="true">·</span>
-            <button
-              type="button"
-              onClick={() => setAnalyticsPanelOpen(true)}
-              className="px-2.5 py-0.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold rounded-sm inline-flex items-center gap-1 transition-colors cursor-pointer"
-            >
-              <BarChart3 className="w-3 h-3" />
-              <span>Analitik Paneli &amp; Küresel İlk 100 Sıralama Raporu (#analytics)</span>
-            </button>
-            <span aria-hidden="true">·</span>
             <span>{t.hero.inheritedBadge}</span>
             <span aria-hidden="true">·</span>
             <span>
               {t.hero.bloggerBadge} ({bloggerSyncState.lastSyncedAt})
             </span>
-            <span aria-hidden="true">·</span>
-            {adminModeUnlocked ? (
-              <>
-                <button
-                  type="button"
-                  onClick={handleInstantGlobalIndexAndScroll}
-                  className="px-2 py-0.5 bg-[#047857] hover:bg-[#065F46] text-white font-semibold rounded-sm transition-colors cursor-pointer"
-                >
-                  Tüm Akademik İndekslerde, Bütün Web Tarayıcılarında &amp; Ağların Tümünde İndeksle
-                </button>
-                <button
-                  type="button"
-                  onClick={handleQueueAllArticlesIndividuallyAndScroll}
-                  className="px-2.5 py-0.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold border border-amber-500 rounded-sm transition-colors cursor-pointer"
-                >
-                  Tüm {corpusArticlesCount} Makaleyi Tüm Tarayıcılarda Tek Tek İndeksleme Kuyruğuna Sok
-                </button>
-              </>
-            ) : (
-              <a
-                href="#control-cloud"
-                className="px-2 py-0.5 bg-stone-200 hover:bg-stone-300 text-stone-800 border border-stone-300 font-semibold rounded-sm transition-colors"
-                title="Senkronizasyon ve toplu indeksleme tetikleyicileri yalnızca kurucu oturumunda açılır"
-              >
-                🔒 Yönetici Senkron &amp; İndeksleme Kilitli (#control-cloud)
-              </a>
-            )}
           </div>
 
-          {/* 23 Languages Selector: 12 World Languages + UN HDI Top-20 Developed Countries' Languages (Instant UI, Content, Video & Voice Switch) */}
+          {/* Bilingual TR / EN Selector (Verified Hreflang Pair — Retired Untranslated Languages 301 Redirected) */}
           <div className="flex flex-wrap items-center gap-2">
             <Globe className="w-3.5 h-3.5 text-[#1E3A8A]" />
             <label htmlFor="world-lang-select" className="text-[11px] font-mono uppercase text-stone-600 font-semibold">
-              Dünya &amp; Gelişmiş Ülke Dilleri (23 Dil · İçerik, Video &amp; Ses):
+              Yayın Dili (TR / EN · Hreflang):
             </label>
             <select
               id="world-lang-select"
-              value={language}
+              value={language === 'en' ? 'en' : 'tr'}
               onChange={(e) => setLanguage(e.target.value as LanguageCode)}
               className="px-2.5 py-1 text-xs font-mono font-semibold text-[#1E3A8A] bg-white border border-stone-300 rounded-sm focus:outline-none focus:border-[#1E3A8A] cursor-pointer"
             >
-              <optgroup label="12 Dünya Dili">
-                {WORLD_LANGUAGES.filter((wl) => wl.tier !== 'hdi20').map((wl) => (
-                  <option key={wl.code} value={wl.code}>
-                    {wl.shortLabel} — {wl.nativeName}
-                  </option>
-                ))}
-              </optgroup>
-              <optgroup label="En Gelişmiş İlk 20 Ülke Dilleri (HDI Top 20)">
-                {WORLD_LANGUAGES.filter((wl) => wl.tier === 'hdi20').map((wl) => (
-                  <option key={wl.code} value={wl.code}>
-                    {wl.shortLabel} — {wl.nativeName} ({wl.countryHint})
-                  </option>
-                ))}
-              </optgroup>
+              {WORLD_LANGUAGES.map((wl) => (
+                <option key={wl.code} value={wl.code}>
+                  {wl.shortLabel} — {wl.nativeName}
+                </option>
+              ))}
             </select>
 
             <div
               role="group"
-              aria-label="Hızlı Dil Seçici (23 Dil)"
-              className="hidden xl:inline-flex items-center bg-stone-200/90 p-0.5 rounded-sm font-mono text-[11px]"
+              aria-label="Hızlı Dil Seçici (TR / EN)"
+              className="inline-flex items-center bg-stone-200/90 p-0.5 rounded-sm font-mono text-[11px]"
             >
-              {WORLD_LANGUAGES.filter((wl) => wl.tier !== 'hdi20').map((wl) => (
+              {WORLD_LANGUAGES.map((wl) => (
                 <button
                   key={wl.code}
                   type="button"
@@ -5773,7 +5903,7 @@ export default function App() {
                   title={wl.nativeName}
                   aria-label={`${wl.nativeName} (${wl.shortLabel}) diline geç`}
                   aria-pressed={language === wl.code}
-                  className={`px-1.5 py-0.5 uppercase rounded-sm transition-colors cursor-pointer ${
+                  className={`px-2 py-0.5 uppercase rounded-sm transition-colors cursor-pointer ${
                     language === wl.code
                       ? 'bg-white text-[#1E3A8A] font-bold shadow-2xs'
                       : 'text-stone-600 hover:text-stone-900'
@@ -5782,11 +5912,6 @@ export default function App() {
                   {wl.shortLabel}
                 </button>
               ))}
-              {currentLangMeta.tier === 'hdi20' && (
-                <span className="ml-1 px-1.5 py-0.5 uppercase rounded-sm bg-[#1E3A8A] text-white font-bold">
-                  {currentLangMeta.shortLabel}
-                </span>
-              )}
             </div>
           </div>
         </div>
@@ -5799,31 +5924,43 @@ export default function App() {
         aria-label="Emre Pelit Sci-Phil Ana Akademik İçerik"
         className="max-w-[1380px] w-full mx-auto px-6 py-10 space-y-14 flex-1 focus:outline-none"
       >
+        {/* Opening-Screen Interactive Recursive Multi-Level Topic Discovery Navigator (KVKK & GDPR Compliant) */}
+        <TopicDiscoveryNavigator
+          taxonomyTree={taxonomyTree}
+          priorityQueueIndex={priorityQueueIndex}
+          language={language}
+          voicePersona={gatewayConfig.defaultVoicePersona}
+          onOpenFullAnalysis={(art) => handleOpenAnalysisModal(art)}
+          onJumpToCorpusArticle={(art) => handleJumpToArticle(art.id)}
+        />
+
         {/* Cross-Browser SEO Authority & WCAG 2.1 AA Accessibility Status Banner */}
         <section
           data-nosnippet
           aria-label="Tüm Web Tarayıcılarda SEO Otoritesi ve WCAG 2.1 AA Erişilebilirlik Durumu"
           className="bg-[#0F172A] text-slate-100 border border-slate-800 px-4 py-3 rounded-sm flex flex-wrap items-center justify-between gap-3 text-xs font-mono"
         >
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="px-2 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold rounded-xs">
-              🔒 TÜM DIŞ MÜDAHALELERE %100 KAPALI · SADECE EMRE PELİT (emrepelit39@gmail.com) AYAR YAPABİLİR
+          <div className="flex flex-wrap items-center gap-3 text-slate-200">
+            <span className="font-semibold text-emerald-300">
+              {articles.length} Amiral Gemisi Eser (TR &amp; EN · {FLAGSHIP_CORPUS_STATS.totalPrimaryReferences} Hakemli Kaynak)
             </span>
-            <span className="px-2 py-0.5 bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold rounded-xs">
-              ✓ 2 CANLI SİTE (ANA HUB + BLOGGER) · {corpusArticlesCount} MAKALE × 12 DİL · 8 ESKİ ALAN ADI HTTP 301
-            </span>
+            <span aria-hidden="true" className="text-slate-500">·</span>
             <span className="text-slate-300">
-              Scholar · OpenAlex · PhilPapers · BASE · CORE · Chrome · Edge · Firefox · Safari · Brave
+              Bilim Felsefesi &amp; Kelam ({FLAGSHIP_CORPUS_STATS.philosophyKalamCount}) / Teknik Tasarım &amp; Simülasyon ({FLAGSHIP_CORPUS_STATS.technicalSimulationCount})
+            </span>
+            <span aria-hidden="true" className="text-slate-500">·</span>
+            <span className="text-slate-300">
+              Bağımsız Ölçüm: GA4 · GSC · Plausible / Umami (Rıza Kapılı)
             </span>
           </div>
-          <div className="flex flex-wrap items-center gap-2 text-[11px]">
+          <div className="flex flex-wrap items-center gap-3 text-[11px]">
             <a
-              href="/sitemap_index.xml"
+              href="/sitemap.xml"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 rounded-xs"
+              className="text-amber-300 hover:underline"
             >
-              Sitemap Index (12 Dil · {corpusArticlesCount} Makale · 2 Canlı Site) ↗
+              Sitemap (TR/EN) ↗
             </a>
             <a
               href="/opensearch.xml"
@@ -5852,17 +5989,25 @@ export default function App() {
           </div>
         </section>
 
-        {/* Institutional Hero Section */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pb-10 border-b border-stone-300">
+        {/* Institutional Hero Section with Self-Hosted Quantum Orbital & Golden-Phi Ambient Vector */}
+        <section className="sciphi-editorial-enter relative grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pb-10 border-b border-stone-300">
           <div className="lg:col-span-7 flex flex-col gap-6">
-            <div className="space-y-4">
-              <div className="text-xs font-mono uppercase tracking-widest text-stone-500">
-                {t.hero.kicker}
-              </div>
+            <div className="relative space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div className="space-y-3 flex-1 min-w-0">
+                  <div className="text-xs font-mono uppercase tracking-widest text-stone-500">
+                    {t.hero.kicker}
+                  </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-[52px] font-editorial font-semibold text-stone-900 leading-[1.12]">
-                {t.hero.title}
-              </h1>
+                  <h1 className="text-4xl sm:text-5xl lg:text-[52px] font-editorial font-semibold text-stone-900 leading-[1.12]">
+                    {t.hero.title}
+                  </h1>
+                </div>
+                <SciPhiMotionEmblem
+                  variant="hero-orbital"
+                  className="hidden sm:block w-44 h-28 lg:w-52 lg:h-32 shrink-0 opacity-90"
+                />
+              </div>
 
               <p className="text-base font-academic-body text-stone-700 leading-relaxed max-w-2xl">
                 {t.hero.subtitle}
@@ -5944,6 +6089,13 @@ export default function App() {
             <div className="space-y-4 pt-2">
               <div className="flex flex-wrap items-center gap-3">
                 <a
+                  href="#projects-spotlight"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-mono font-bold text-white bg-[#1E3A8A] hover:bg-[#172E6E] border border-[#1E3A8A] rounded-sm transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Layers className="w-3.5 h-3.5" />
+                  <span>Projeler: SciPhi-Clone &amp; HOLO-KAPU v1.0 (Simülatör · Video · Sesli)</span>
+                </a>
+                <a
                   href="#corpus"
                   className="px-5 py-2.5 text-xs font-medium text-white bg-stone-900 hover:bg-stone-800 rounded-sm transition-colors whitespace-nowrap shrink-0"
                 >
@@ -5979,32 +6131,6 @@ export default function App() {
                   <FileBadge className="w-3.5 h-3.5" />
                   <span>Emre Pelit Özgeçmiş (CV) Açılır Menüsü</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setAnalyticsPanelOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-mono font-extrabold text-slate-950 bg-emerald-400 hover:bg-emerald-300 border-2 border-emerald-600 rounded-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <BarChart3 className="w-3.5 h-3.5" />
-                  <span>
-                    Analitik ({liveCumulativeStats.netReads.toLocaleString('tr-TR')} Okunma)
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleInstantGlobalIndexAndScroll}
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-medium text-white bg-[#047857] hover:bg-[#065F46] rounded-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <Globe className="w-3.5 h-3.5" />
-                  <span>Tüm Akademik İndekslerde, Tarayıcılarda ve Ağlarda İndeksle</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleQueueAllArticlesIndividuallyAndScroll}
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-mono font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 border-2 border-amber-500 rounded-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  <span>Tüm {corpusArticlesCount} Makaleyi Tüm Tarayıcılarda Tek Tek İndeksleme Kuyruğuna Sok</span>
-                </button>
                 <a
                   href="https://www.youtube.com/@science_only"
                   target="_blank"
@@ -6029,42 +6155,7 @@ export default function App() {
                   <ExternalLink className="w-3 h-3" />
                 </a>
                 <span aria-hidden="true" className="inline-block mx-1">·</span>
-                <span>
-                  2 Canlı Site + 8 Emekli 301 (Açılıştan Beri Kümülatif Toplam):{' '}
-                  <strong className="text-stone-900 font-mono tabular-nums">
-                    {liveCumulativeStats.netReads.toLocaleString('tr-TR')} Net Okunma
-                  </strong>
-                  <span aria-hidden="true" className="inline-block mx-1">·</span>
-                  <strong className="text-stone-900 font-mono tabular-nums">
-                    {liveCumulativeStats.totalViews.toLocaleString('tr-TR')} Toplam Görüntülenme
-                  </strong>
-                  <span aria-hidden="true" className="inline-block mx-1">·</span>
-                  <strong className="text-stone-900 font-mono tabular-nums">
-                    {articles.reduce((acc, a) => acc + (a.citationsCount || 0), 0).toLocaleString('tr-TR')}{' '}
-                    Akademik Atıf
-                  </strong>
-                  <span aria-hidden="true" className="inline-block mx-1">·</span>
-                  <strong className="text-stone-900 font-mono tabular-nums">
-                    {liveCumulativeStats.readingHours.toLocaleString('tr-TR')} sa {liveCumulativeStats.readingMins} dk Okuma
-                  </strong>
-                  <span aria-hidden="true" className="inline-block mx-1">·</span>
-                  <strong className="text-stone-900 font-mono tabular-nums">
-                    {liveCumulativeStats.audioHours.toLocaleString('tr-TR')} sa {liveCumulativeStats.audioMins} dk Sesli Dinleme
-                  </strong>
-                  <span aria-hidden="true" className="inline-block mx-1">·</span>
-                  <strong className="text-stone-900 font-mono tabular-nums">
-                    {liveCumulativeStats.uniqueReaders.toLocaleString('tr-TR')} Tekil Okur
-                  </strong>
-                  <span aria-hidden="true" className="inline-block mx-1">·</span>
-                  <strong className="text-stone-900 font-mono tabular-nums">
-                    {liveCumulativeStats.simulatorRuns.toLocaleString('tr-TR')} Simülatör
-                  </strong>
-                  <span aria-hidden="true" className="inline-block mx-1">·</span>
-                  <strong className="text-stone-900 font-mono tabular-nums">
-                    {appInteractionTotals.totalInteractionsSinceLaunch.toLocaleString('tr-TR')} Uygulama Etkileşimi
-                  </strong>{' '}
-                  (Sıfırlanmaz/Azalmaz Monotonik Kilit)
-                </span>
+                <span>3 Aktif Site + 8 Emekli HTTP 301 Ağı (Otorite %100 Ana Hub)</span>
                 <span aria-hidden="true" className="inline-block mx-1">·</span>
                 <span>Aktif Dil: {currentLangMeta.nativeName} ({currentLangMeta.shortLabel})</span>
               </div>
@@ -6072,7 +6163,7 @@ export default function App() {
           </div>
 
           {/* Right Hero Featured Plate */}
-          <div className="lg:col-span-5 flex flex-col gap-5 bg-white border border-stone-300 p-4">
+          <div className="lg:col-span-5 flex flex-col gap-5 bg-white border border-stone-300 p-4 sciphi-card-lift">
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-stone-500">
               <span>EMRE PELİT BAŞYAZISI &amp; SİMÜLASYON PLAKASI</span>
               <span className="px-2 py-0.5 bg-amber-100 text-amber-950 border border-amber-400 font-bold rounded-xs inline-flex items-center gap-1">
@@ -6131,6 +6222,178 @@ export default function App() {
             </div>
           </div>
         </section>
+
+        <SciPhiMotionEmblem variant="harmonic-divider" />
+
+        {/* OPENING-SCREEN HIGH-VISIBILITY PROJECTS SPOTLIGHT (Proje 01 & Proje 02 — Simülatör, Video, Çok Dilli Seslendirici, 70+ Dil) */}
+        <section
+          id="projects-spotlight"
+          aria-label="Öne Çıkan Ar-Ge Projeleri (SciPhi-Clone & HOLO-KAPU v1.0)"
+          className="scroll-mt-24 bg-[#FBF9F5] border-2 border-stone-300 rounded-sm p-5 sm:p-7 space-y-5"
+        >
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-stone-300">
+            <div className="space-y-1.5 max-w-3xl">
+              <p className="text-[11px] font-mono uppercase tracking-widest text-[#1E3A8A] font-semibold">
+                Bağımsız Ar-Ge &amp; Açık Bilim Projeleri · 23 Kanonik Dilde Ayrı Ayrı İndeksli · 70+ Dilde Görüntüleme
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-editorial font-bold text-stone-900 tracking-tight">
+                Öne Çıkan Projeler: İnteraktif Simülatörler, Bilimsel Videolar ve Çok Dilli Seslendiriciler
+              </h2>
+            </div>
+            <a
+              href={language === 'tr' ? '/projects' : `/${language}/projects`}
+              onClick={(e) => {
+                e.preventDefault();
+                document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+              className="sciphi-btn-press inline-flex items-center gap-1.5 px-4 py-2 text-xs font-mono font-semibold text-white bg-stone-900 hover:bg-stone-800 rounded-sm transition-colors whitespace-nowrap shrink-0"
+            >
+              <span>Tüm Proje Stüdyosunu Aç</span>
+              <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            {RESEARCH_PROJECTS.map((proj) => {
+              const canonicalHref =
+                language === 'tr' ? `/projects/${proj.slug}` : `/${language}/projects/${proj.slug}`;
+              return (
+                <article
+                  key={proj.id}
+                  className="sciphi-card-lift bg-white border border-stone-300 hover:border-[#1E3A8A]/70 rounded-sm p-5 flex flex-col justify-between gap-4"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="space-y-2 flex-1 min-w-0">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                          <span className="font-bold text-[#1E3A8A]">{proj.orderLabel}</span>
+                          <span className="text-stone-500">
+                            {proj.pdfPages} s. PDF · {proj.scopeAndDuration}
+                          </span>
+                        </div>
+                        <h3 className="text-xl font-editorial font-bold text-stone-900 leading-snug">
+                          <a
+                            href={canonicalHref}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              handleJumpToProject(proj.id, 'overview');
+                            }}
+                            className="hover:text-[#1E3A8A] transition-colors"
+                          >
+                            {proj.title}
+                          </a>
+                        </h3>
+                      </div>
+                      <SciPhiMotionEmblem
+                        variant={proj.id === 'holo-kapu' ? 'holo-kapu' : 'sciphi-clone'}
+                        className="w-16 h-16 sm:w-20 sm:h-20 shrink-0"
+                      />
+                    </div>
+                    <p className="text-sm text-stone-700 leading-relaxed line-clamp-3">
+                      {proj.subtitle}
+                    </p>
+                    <p className="text-xs font-mono text-stone-500">
+                      {proj.fields.join(' · ')}
+                    </p>
+                  </div>
+
+                  <div className="space-y-2.5 pt-3 border-t border-stone-200">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleJumpToProject(proj.id, 'architecture')}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-stone-900 hover:bg-stone-800 rounded-sm transition-colors cursor-pointer"
+                      >
+                        <Zap className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>İnteraktif Simülatör</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleJumpToProject(proj.id, 'media')}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#1E3A8A] hover:bg-[#172E6E] rounded-sm transition-colors cursor-pointer"
+                      >
+                        <Film className="w-3.5 h-3.5" aria-hidden="true" />
+                        <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Video &amp; Seslendirici</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleJumpToProject(proj.id, 'overview')}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-mono text-stone-800 bg-stone-50 hover:bg-stone-100 border border-stone-300 rounded-sm transition-colors cursor-pointer"
+                      >
+                        <Globe className="w-3.5 h-3.5 text-[#1E3A8A]" aria-hidden="true" />
+                        <span>70+ Dil &amp; Tam Rapor</span>
+                      </button>
+                      <a
+                        href={proj.pdfPath}
+                        download={proj.pdfFileName}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-mono text-stone-700 bg-white hover:bg-stone-100 border border-stone-300 rounded-sm transition-colors"
+                      >
+                        <FileText className="w-3.5 h-3.5 text-[#1E3A8A]" aria-hidden="true" />
+                        <span>PDF</span>
+                      </a>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-stone-500">
+                      <a href={canonicalHref} className="text-[#1E3A8A] hover:underline">
+                        Kanonik URL: {canonicalHref}
+                      </a>
+                      <span>TR &amp; EN Hreflang · Schema.org · Tek Kanonik Alan Adı</span>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* FULL DEDICATED PROJECTS STUDIO (Prominent near top of opening experience) */}
+        <div className="no-print">
+          <Suspense fallback={<div className="p-6 text-xs font-mono text-stone-500">Projeler stüdyosu yükleniyor…</div>}>
+            <ProjectsShowcaseSection
+              language={language}
+              externalSelectedProjectId={projectExternalNav.projectId}
+              externalRequestedTab={projectExternalNav.tab}
+              externalSelectionNonce={projectExternalNav.nonce}
+              onSearchCorpusTopic={(query) => {
+                setShowAllLanguagesCorpus(true);
+                setSearchQuery(query);
+                setCurrentPage(1);
+                setTimeout(() => {
+                  document.getElementById('corpus')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 80);
+              }}
+              onProjectInteraction={(summary) => {
+                const lower = String(summary || '').toLowerCase();
+                const resolvedProjectId =
+                  lower.includes('holo-kapu') || lower.includes('işınlanma') || lower.includes('holo')
+                    ? 'holo-kapu'
+                    : 'sciphi-clone';
+                const isVideo = lower.includes('video');
+                const isAudio = lower.includes('ses') || lower.includes('dinle') || lower.includes('narrat');
+                const isSim = lower.includes('simülatör') || lower.includes('örnekleme') || lower.includes('faz 1');
+                handleRecordAnalyticsMeasurement(
+                  'emrepelit-sciphi.ai.studio',
+                  {
+                    targetArticleId: `project:${resolvedProjectId}`,
+                    viewsDelta: 1,
+                    readsDelta: 1,
+                    simulatorRunsDelta: isSim ? 1 : 0,
+                    videoPlaysDelta: isVideo ? 1 : 0,
+                    videoWatchSecondsDelta: isVideo ? 15 : 0,
+                    audioMinutesDelta: isAudio ? 1 : 0,
+                  },
+                  isVideo ? 'VIDEO_PLAYER' : isAudio ? 'AUDIO_NARRATOR' : 'SIMULATION_LAB',
+                  summary
+                );
+              }}
+            />
+          </Suspense>
+        </div>
+
+        {/* STEP 5: OPEN-SOURCE SCIPHI-CLONE PYTHON + NEO4J / LIGHTRAG + QISKIT / OPENQASM 3.0 PROTOTYPE */}
+        <div className="no-print">
+          <SciPhiCloneOpenSourcePanel language={language} />
+        </div>
 
         {/* PROMINENT HOMEPAGE QUESTION & OBJECTION BOX + 306-ARTICLE CORPUS ANSWERING ENGINE (24/7 CONFIDENTIAL EMAIL ROUTING TO emrepelit39@gmail.com) */}
         <section aria-label="Anasayfa Soru ve Bilimsel/Felsefi İtiraz Cevaplayıcı Motoru">
@@ -6244,19 +6507,6 @@ export default function App() {
                 className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sky-300 rounded-xs cursor-pointer transition-colors text-[11px]"
               >
                 /?tab=simulators (Simülasyon Lab)
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  try {
-                    window.history.replaceState(null, '', '/?tab=stats');
-                  } catch {}
-                  setActiveTab('stats');
-                  setAnalyticsPanelOpen(true);
-                }}
-                className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-emerald-500/60 text-emerald-300 rounded-xs cursor-pointer transition-colors text-[11px]"
-              >
-                /?tab=stats (10 Düğüm Canlı Analitik)
               </button>
               <button
                 type="button"
@@ -6525,29 +6775,15 @@ export default function App() {
             </div>
           </div>
 
-          {/* 10 Official Websites Architectural Role, Canonical & 1:1 HTTP 301 Matrix + Complete Since-Launch Stats */}
+          {/* 10 Official Websites Architectural Role, Canonical & 1:1 HTTP 301 Topology Matrix (Stats displayed exclusively via top Analytics button) */}
           <div className="bg-[#0F172A] border border-slate-800 p-4 rounded-sm space-y-3 text-slate-100">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono border-b border-slate-800 pb-2.5">
-              <div className="space-y-1">
-                <div className="font-bold text-emerald-400">
-                  2 CANLI WEB SİTESİ + 8 EMEKLİ HTTP 301 TOPOLOJİSİ VE AÇILIŞTAN BERİ İSTATİSTİKLER ({corpusArticlesCount} MAKALE · OTORİTE %100 ANA HUB)
-                </div>
-                <div className="text-[11px] text-amber-200 tabular-nums">
-                  Σ {liveCumulativeStats.totalViews.toLocaleString('tr-TR')} Görüntülenme ·{' '}
-                  {liveCumulativeStats.netReads.toLocaleString('tr-TR')} Net Okunma ·{' '}
-                  {liveCumulativeStats.readingHours.toLocaleString('tr-TR')} sa {liveCumulativeStats.readingMins} dk Okuma ·{' '}
-                  {liveCumulativeStats.audioHours.toLocaleString('tr-TR')} sa {liveCumulativeStats.audioMins} dk Sesli Dinleme ·{' '}
-                  {liveCumulativeStats.uniqueReaders.toLocaleString('tr-TR')} Tekil Okur ·{' '}
-                  {liveCumulativeStats.simulatorRuns.toLocaleString('tr-TR')} Simülatör
-                </div>
+              <div className="font-bold text-emerald-400">
+                2 CANLI WEB SİTESİ + 8 EMEKLİ HTTP 301 TOPOLOJİSİ ({corpusArticlesCount} MAKALE · OTORİTE %100 ANA HUB)
               </div>
-              <button
-                type="button"
-                onClick={() => setAnalyticsPanelOpen(true)}
-                className="px-3 py-1.5 text-[11px] font-mono font-bold text-slate-950 bg-emerald-400 hover:bg-emerald-300 rounded-xs cursor-pointer transition-colors whitespace-nowrap shrink-0"
-              >
-                Canlı Analitik Tablosu &amp; Makale Detayları ({liveCumulativeStats.totalViews.toLocaleString('tr-TR')} Gör.) →
-              </button>
+              <span className="text-[11px] text-slate-400">
+                İstatistikler yalnızca en üstteki Analitik butonundan açılır
+              </span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 font-mono text-xs tabular-nums">
               {networkNodes.map((node) => {
@@ -6565,11 +6801,6 @@ export default function App() {
                     : isPassiveArchive
                       ? 'PASİF ARŞİV · 404'
                       : 'YAYINDAN KALDIRILDI · 301 → HUB';
-                const nodeViews = node.stats.totalViews ?? node.stats.netReads;
-                const sharePct = (
-                  (node.stats.netReads / Math.max(1, liveCumulativeStats.netReads)) *
-                  100
-                ).toFixed(2);
 
                 return (
                   <div
@@ -6602,50 +6833,8 @@ export default function App() {
                       <div className="font-bold text-white break-all text-[11px] leading-snug" title={node.domain}>
                         {node.domain}
                       </div>
-                      <div className="flex flex-wrap items-center justify-between gap-1.5 text-[10px] text-amber-200 border-b border-slate-800 pb-1">
-                        <span className="leading-snug">Açılış: {node.launchDate}</span>
-                        <span className="text-emerald-300 font-bold shrink-0">Pay %{sharePct}</span>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-1 text-[10px] bg-slate-950/90 border border-slate-800 p-1.5 rounded-xs">
-                        <div>
-                          <span className="text-[9px] text-cyan-300 block">Görüntülenme</span>
-                          <strong className="text-cyan-200">
-                            {nodeViews.toLocaleString('tr-TR')}
-                          </strong>
-                        </div>
-                        <div>
-                          <span className="text-[9px] text-amber-300 block">Net Okunma</span>
-                          <strong className="text-amber-300">
-                            {node.stats.netReads.toLocaleString('tr-TR')}
-                          </strong>
-                        </div>
-                        <div>
-                          <span className="text-[9px] text-slate-400 block">Okuma Süresi</span>
-                          <strong className="text-slate-100">
-                            {node.stats.readingTimeHours.toLocaleString('tr-TR')} sa{' '}
-                            {node.stats.readingTimeMinutes} dk
-                          </strong>
-                        </div>
-                        <div>
-                          <span className="text-[9px] text-slate-400 block">Sesli Dinleme</span>
-                          <strong className="text-emerald-300">
-                            {node.stats.audioListenHours.toLocaleString('tr-TR')} sa{' '}
-                            {node.stats.audioListenMinutes} dk
-                          </strong>
-                        </div>
-                        <div>
-                          <span className="text-[9px] text-slate-400 block">Tekil Okur</span>
-                          <strong className="text-purple-300">
-                            {node.stats.uniqueReaders.toLocaleString('tr-TR')}
-                          </strong>
-                        </div>
-                        <div>
-                          <span className="text-[9px] text-slate-400 block">Simülatör</span>
-                          <strong className="text-sky-300">
-                            {node.stats.simulatorRuns.toLocaleString('tr-TR')}
-                          </strong>
-                        </div>
+                      <div className="text-[10px] text-amber-200 border-b border-slate-800 pb-1">
+                        Açılış: {node.launchDate}
                       </div>
 
                       <div
@@ -6655,7 +6844,7 @@ export default function App() {
                       >
                         {isLiveNode
                           ? `✓ ${Math.max(corpusArticlesCount, node.articlesCount)} Makale Canlı Yayında`
-                          : `301 → Ana Hub · İstatistikler Donduruldu`}
+                          : `301 → Ana Hub`}
                       </div>
                     </div>
                     {isLiveNode ? (
@@ -6843,13 +7032,6 @@ export default function App() {
                               <Sparkles className="w-3 h-3" />
                               <span>Tam Analiz, Bilimsel Skor &amp; Sesli Dinle (Açılır Pencere)</span>
                             </button>
-                            <button
-                              type="button"
-                              onClick={() => handleQueueSingleArticleIndividually(bArt.id)}
-                              className="px-2.5 py-1 text-[11px] font-mono font-semibold text-emerald-950 bg-emerald-100 hover:bg-emerald-200 border border-emerald-400 rounded-sm cursor-pointer"
-                            >
-                              Ayrı Ayrı İndeksle (Tarayıcı + Arama + Akademik)
-                            </button>
                             <a
                               href={getLocalizedArticlePath(
                                 bArt.sourceLang ||
@@ -6891,99 +7073,93 @@ export default function App() {
         {/* SECTION 01: Academic Corpus, Article-Specific Abstracts, Visual Plates, Multi-Language Audio Narrators + Live Transcript & Interactive Simulations */}
         <section id="corpus" className="space-y-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-stone-300">
-            <div className="space-y-2">
+            <div className="space-y-3">
               <div className="text-xs font-mono uppercase tracking-widest text-stone-500">
-                01. EMRE PELİT AKADEMİK KÜLLİYATI · {distinctWorksCount} ÖZGÜN ÇALIŞMA ({corpusArticlesCount} ÇOK DİLLİ METİN · SEÇİLİ DİL: {currentLangMeta.nativeName.toUpperCase()})
+                01. AMİRAL GEMİSİ KÜLLİYATI · {articles.length} KAYNAKÇALI ESER (TR &amp; EN · {FLAGSHIP_CORPUS_STATS.totalPrimaryReferences} BİRİNCİL REFERANS · SEÇİLİ DİL: {currentLangMeta.nativeName.toUpperCase()})
               </div>
               <h2 className="text-3xl lg:text-4xl font-editorial font-semibold text-stone-900">
                 {t.nav.articles} ({currentLangMeta.nativeName})
               </h2>
 
-              {/* Language-Filtered Corpus Controls + Optional All-Language Toggle */}
-              <div className="flex flex-wrap items-center gap-2 pt-1">
+              {/* Step 3: Clear Editorial Genre Separation (Bilim Felsefesi & Kelam Denemeleri vs Teknik Tasarım & Simülasyon Notları) */}
+              <div className="flex flex-wrap items-center gap-2 pt-1" role="group" aria-label="Editöryal Tür Ayrımı">
                 <button
                   type="button"
                   onClick={() => {
-                    setShowAllLanguagesCorpus(false);
-                    setGroupMultilingualWorks(false);
+                    setSelectedEditorialTrack('ALL');
                     setCurrentPage(1);
                   }}
                   className={`px-3 py-1.5 text-xs font-mono font-semibold rounded-sm border transition-colors cursor-pointer ${
-                    !showAllLanguagesCorpus && !groupMultilingualWorks
+                    selectedEditorialTrack === 'ALL'
                       ? 'bg-[#1E3A8A] text-white border-[#1E3A8A]'
                       : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-100'
                   }`}
                 >
-                  Yalnızca Seçili Dil ({currentLangMeta.shortLabel}:{' '}
-                  {nativeLanguageArticleCount > 0 ? nativeLanguageArticleCount : distinctWorksCount} Özgün Metin)
+                  {language === 'en'
+                    ? `All Flagship Works (${articles.length})`
+                    : `Tüm Amiral Gemisi Eserler (${articles.length})`}
                 </button>
                 <button
                   type="button"
                   onClick={() => {
-                    setShowAllLanguagesCorpus(true);
-                    setGroupMultilingualWorks(false);
+                    setSelectedEditorialTrack('philosophy-kalam');
                     setCurrentPage(1);
                   }}
                   className={`px-3 py-1.5 text-xs font-mono font-semibold rounded-sm border transition-colors cursor-pointer ${
-                    showAllLanguagesCorpus && !groupMultilingualWorks
+                    selectedEditorialTrack === 'philosophy-kalam'
                       ? 'bg-[#1E3A8A] text-white border-[#1E3A8A]'
-                      : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-100'
+                      : 'bg-white text-stone-800 border-stone-300 hover:border-[#1E3A8A]'
                   }`}
                 >
-                  Tüm Çok Dilli Edisyonları Göster ({corpusArticlesCount} Metin)
+                  {language === 'en'
+                    ? `Philosophy of Science & Kalam Essays (${FLAGSHIP_CORPUS_STATS.philosophyKalamCount})`
+                    : `Bilim Felsefesi ve Kelam Denemeleri (${FLAGSHIP_CORPUS_STATS.philosophyKalamCount})`}
                 </button>
                 <button
                   type="button"
                   onClick={() => {
-                    setGroupMultilingualWorks((prev) => !prev);
+                    setSelectedEditorialTrack('technical-simulation');
                     setCurrentPage(1);
                   }}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono font-semibold rounded-sm border transition-colors cursor-pointer ${
-                    groupMultilingualWorks
-                      ? 'bg-emerald-700 text-white border-emerald-700'
-                      : 'bg-white text-stone-800 border-stone-300 hover:border-emerald-600'
+                  className={`px-3 py-1.5 text-xs font-mono font-semibold rounded-sm border transition-colors cursor-pointer ${
+                    selectedEditorialTrack === 'technical-simulation'
+                      ? 'bg-emerald-800 text-white border-emerald-800'
+                      : 'bg-white text-stone-800 border-stone-300 hover:border-emerald-700'
                   }`}
                 >
-                  <Layers className="w-3.5 h-3.5" />
-                  <span>Aynı Eserleri Dil Rozetiyle Grupla ({distinctWorksCount} Özgün Eser)</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleQueueAllArticlesIndividuallyAndScroll}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-mono font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 border border-amber-500 rounded-sm transition-colors cursor-pointer"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  <span>Kanonik Makaleleri İndeksleme Kuyruğunda Gör</span>
+                  {language === 'en'
+                    ? `Technical Design & Simulation Notes (${FLAGSHIP_CORPUS_STATS.technicalSimulationCount})`
+                    : `Teknik Tasarım ve Simülasyon Notları (${FLAGSHIP_CORPUS_STATS.technicalSimulationCount})`}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowTopicSeparatorMap((prev) => !prev)}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-mono font-bold rounded-sm border transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono font-semibold rounded-sm border transition-colors cursor-pointer ${
                     showTopicSeparatorMap
-                      ? 'bg-[#1E3A8A] text-white border-[#1E3A8A]'
-                      : 'bg-white text-stone-800 border-stone-300 hover:border-[#1E3A8A]'
+                      ? 'bg-stone-900 text-white border-stone-900'
+                      : 'bg-white text-stone-800 border-stone-300 hover:border-stone-900'
                   }`}
                 >
                   <Network className="w-3.5 h-3.5" />
                   <span>
                     {showTopicSeparatorMap
-                      ? 'Konu Ayıracı & Kavram Haritasını Gizle'
-                      : 'Konu Ayıracı & Kapsamlı Kavram Haritası'}
+                      ? 'Kavram Haritasını Gizle'
+                      : 'Konu Ayıracı & Kavram Haritası'}
                   </span>
                 </button>
               </div>
             </div>
 
             {/* Search & Filter Controls */}
-            <div className="flex flex-wrap items-center gap-3" role="search" aria-label={`${corpusArticlesCount} Blogger Makalesi İçinde Arama ve Kategori Filtreleme`}>
+            <div className="flex flex-wrap items-center gap-3" role="search" aria-label={`${articles.length} Amiral Gemisi Eser İçinde Arama ve Kategori Filtreleme`}>
               <div className="relative">
                 <Search aria-hidden="true" className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="search"
-                  aria-label={`${corpusArticlesCount} Blogger makalesi, kavram veya arşiv kodu ara`}
+                  aria-label={`${articles.length} makale, kavram veya kaynak ara`}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={`${corpusArticlesCount} Blogger makalesi, kavram veya arşiv kodu ara...`}
+                  placeholder={`${articles.length} makale, kavram veya kaynak ara...`}
                   className="pl-8 pr-3 py-1.5 text-xs bg-white border border-stone-300 focus:outline-none focus:border-[#1E3A8A] w-60"
                 />
               </div>
@@ -7382,52 +7558,47 @@ export default function App() {
                   key={article.id}
                   id={article.id}
                   data-print-target={printingArticleId === article.id ? 'true' : undefined}
-                  className="article-card-cv bg-white border border-stone-300 p-6 lg:p-8 space-y-6 scroll-mt-24"
+                  className="article-card-cv sciphi-card-lift bg-white border border-stone-300 hover:border-[#1E3A8A]/60 p-6 lg:p-8 space-y-6 scroll-mt-24"
                 >
                   {/* Unboxed Clean Academic Metadata Header */}
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-stone-200 text-xs text-stone-500">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono font-semibold text-stone-900">
-                        EMRE PELİT KÜLLİYATI · MAKALE #{globalArticleNum}
+                        AMİRAL GEMİSİ ESER #{globalArticleNum}
                       </span>
                       <span aria-hidden="true">·</span>
-                      <span className="font-medium text-[#1E3A8A]">{article.category}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>Yayın: {article.publishedAt}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{article.readTimeMinutes} dk okuma</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="font-mono">Arşiv No: SCIPHIL-#{article.figureNumber.replace(/[^0-9]/g, '') || globalArticleNum}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="px-2 py-0.5 bg-amber-100 text-amber-950 border border-amber-400 font-mono font-bold rounded-xs inline-flex items-center gap-1">
-                        <Award className="w-3.5 h-3.5 text-amber-700" />
-                        <span>
-                          {APP_CHROME_I18N[language].scientificScore}: {articleAnalysisSummary.scientificScore.overallScore} / 100
-                        </span>
+                      <span
+                        className={`font-mono font-semibold ${
+                          article.editorialTrack === 'technical-simulation'
+                            ? 'text-emerald-800'
+                            : 'text-[#1E3A8A]'
+                        }`}
+                      >
+                        {article.editorialTrack === 'technical-simulation'
+                          ? language === 'en'
+                            ? 'Technical Design & Simulation Note'
+                            : 'Teknik Tasarım ve Simülasyon Notu'
+                          : language === 'en'
+                          ? 'Philosophy of Science & Kalam Essay'
+                          : 'Bilim Felsefesi ve Kelam Denemesi'}
                       </span>
-                      {articleReadStats && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            document
-                              .getElementById(`article-readership-${article.id}`)
-                              ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                          }}
-                          className="px-2 py-0.5 bg-[#0F172A] hover:bg-slate-800 text-amber-300 border border-amber-400/70 font-mono font-bold rounded-xs inline-flex items-center gap-1.5 tabular-nums cursor-pointer transition-colors"
-                          title="Bu makalenin 11 düğüm toplam global okunması, 12 ülke akademik merkezleri ve Silikon Vadisi / sanayi ekosistemi dağılımı"
-                        >
-                          <Globe className="w-3 h-3 text-emerald-400" />
-                          <span>
-                            Global Okunma ({corpusReadAnalytics.nodesCount} Düğüm):{' '}
-                            {articleReadStats.reads.toLocaleString('tr-TR')}
+                      <span aria-hidden="true">·</span>
+                      <span className="font-medium text-stone-700">{article.category}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="tabular-nums">Yayın: {article.publishedAt}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="tabular-nums">{article.readTimeMinutes} dk okuma</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono tabular-nums text-stone-700">
+                        {article.references.length} Birincil Kaynak
+                      </span>
+                      {Boolean(article.factualCorrectionNote) && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="font-mono font-semibold text-emerald-800">
+                            Olgusal Düzeltme Uygulandı
                           </span>
-                          <span className="text-emerald-300">
-                            · Akademik: {articleReadStats.academicTotalReads.toLocaleString('tr-TR')}
-                          </span>
-                          <span className="text-sky-300">
-                            · Silikon V.: {articleReadStats.siliconValleyReads.toLocaleString('tr-TR')}
-                          </span>
-                        </button>
+                        </>
                       )}
                     </div>
 
@@ -7439,10 +7610,10 @@ export default function App() {
                             .getElementById(`article-audio-${article.id}`)
                             ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                         }}
-                        className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-mono font-bold text-white bg-[#1E3A8A] hover:bg-[#172E6E] border border-[#1E3A8A] rounded-xs transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-mono font-semibold text-white bg-[#1E3A8A] hover:bg-[#172E6E] border border-[#1E3A8A] rounded-xs transition-colors cursor-pointer"
                       >
                         <Volume2 className="w-3.5 h-3.5 text-amber-300" />
-                        <span>Sesli Dinle (12 Dil)</span>
+                        <span>Sesli Dinle (TR/EN)</span>
                       </button>
                       <button
                         type="button"
@@ -7451,7 +7622,7 @@ export default function App() {
                             .getElementById(`article-qa-${article.id}`)
                             ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                         }}
-                        className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-mono font-bold text-white bg-emerald-700 hover:bg-emerald-600 border border-emerald-700 rounded-xs transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-mono font-semibold text-white bg-emerald-800 hover:bg-emerald-700 border border-emerald-800 rounded-xs transition-colors cursor-pointer"
                       >
                         <MessageSquareText className="w-3.5 h-3.5 text-emerald-200" />
                         <span>Soru-Cevap</span>
@@ -7459,20 +7630,11 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => handleOpenAnalysisModal(article)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-mono font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 border border-amber-500 rounded-xs transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-mono font-semibold text-stone-900 bg-amber-300 hover:bg-amber-200 border border-amber-400 rounded-xs transition-colors cursor-pointer"
                       >
                         <Sparkles className="w-3.5 h-3.5" />
                         <span>{APP_CHROME_I18N[language].openFullAnalysis}</span>
                       </button>
-                      <span className="text-emerald-800 font-semibold">
-                        {APP_CHROME_I18N[language].exclusiveAuthor}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>{APP_CHROME_I18N[language].citationsLabel}: {article.citationsCount}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>
-                        {APP_CHROME_I18N[language].impressionsLabel}: {article.networkImpressions.toLocaleString(language === 'tr' ? 'tr-TR' : 'en-US')}
-                      </span>
                       {article.bloggerUrl && (
                         <>
                           <span aria-hidden="true">·</span>
@@ -7516,6 +7678,15 @@ export default function App() {
                         <p className="text-sm font-medium text-stone-600 leading-snug">
                           {subtitle}
                         </p>
+
+                        {article.factualCorrectionNote && (
+                          <div className="mt-2 p-3 bg-[#F5F2EB] border border-stone-300 text-xs text-stone-800 leading-relaxed">
+                            <span className="font-mono font-semibold uppercase tracking-wider text-emerald-900 mr-2">
+                              {language === 'en' ? 'Factual Audit & Correction:' : 'Olgusal Fizik Düzeltme Notu:'}
+                            </span>
+                            <span>{getLocalizedText(article.factualCorrectionNote, language)}</span>
+                          </div>
+                        )}
 
                         {/* E5: Multilingual Sibling Edition Switcher Badges */}
                         {siblingLangEntries.length > 1 && (
@@ -7806,14 +7977,6 @@ export default function App() {
                                   : `Makbuz: ART-IDX-${article.sha256Signature.slice(0, 10).toUpperCase()}`}
                               </div>
                             </div>
-                            <button
-                              type="button"
-                              onClick={() => handleQueueSingleArticleIndividually(article.id)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-mono font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-xs transition-colors cursor-pointer shrink-0"
-                            >
-                              <RefreshCw className="w-3 h-3" />
-                              <span>Kanonik URL&apos;yi Şimdi İndeksle</span>
-                            </button>
                           </div>
                           <div className="flex flex-wrap items-center gap-2 pt-1.5 border-t border-slate-800 text-[10px]">
                             <a
@@ -7872,31 +8035,13 @@ export default function App() {
                       </div>
                     </div>
 
-                    {/* Right 5 Cols: Global 11-Node Readership (Academic Hubs + Silicon Valley/Industrial) + Side-by-Side Q&A + Visual Plate */}
+                    {/* Right 5 Cols: Per-Article Topic-Matched Animation + Unique Visual Plate + Side-by-Side Q&A + Scientific Plate */}
                     <div className="lg:col-span-5 space-y-4">
-                      {/* Per-Article Global Readership (All 11 301 Nodes), 12-Country Academic Centers & Silicon Valley / Global Industrial Ecosystems */}
-                      <ArticleReadershipIntelligencePanel
-                        stats={articleReadStats}
-                        totalNetworkReads={corpusReadAnalytics.totalReads}
-                        totalNodesCount={corpusReadAnalytics.nodesCount}
-                        kvkkAnalyticsGranted={
-                          kvkkConsent.status === 'accepted' && Boolean(kvkkConsent.analytics)
-                        }
-                        onOpenFullAnalytics={() => {
-                          setAnalyticsPanelOpen(true);
-                          setActiveTab('stats');
-                          setTimeout(() => {
-                            document
-                              .getElementById('analytics-article-table')
-                              ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                          }, 120);
-                        }}
-                        onOpenKvkkModal={() => {
-                          setGovernanceTab('kvkk');
-                          setGovernanceModalOpen(true);
-                        }}
-                        onOpenConsentPrefs={() => setKvkkManageOpen(true)}
-                      />
+                      {/* Individually Generated Topic-Aligned Live Animation Beside Every Article */}
+                      <ArticleTopicAnimation article={article} language={language} compact />
+
+                      {/* Article-Unique Deterministic Scientific Visual Figure */}
+                      <ArticleUniqueVisual article={article} language={language} compact />
 
                       {/* Prominent Side-by-Side Question & Objection Box Beside Every Article */}
                       <div id={`article-qa-${article.id}`} className="no-print scroll-mt-24">
@@ -7942,6 +8087,24 @@ export default function App() {
                       </div>
                     </div>
                   </div>
+
+                  {/* 3-Stage Structured Article Companion: 1. Teknik Temel -> 2. Felsefi/Etik Analiz -> 3. 5 Soruluk Kolay-Orta Quiz */}
+                  <ArticleStructuredCompanion
+                    article={article}
+                    language={language}
+                    onQuizCompleted={(artId, correctCount, totalCount) =>
+                      handleRecordAnalyticsMeasurement(
+                        'emrepelit-sciphi.ai.studio',
+                        {
+                          viewsDelta: 1,
+                          readsDelta: 1,
+                          targetArticleId: artId,
+                        },
+                        'ARTICLE_READER',
+                        `3 Aşamalı Makale Rehberi 5 Soruluk Quiz Tamamlandı (#${artId} · ${correctCount}/${totalCount} Doğru): +1 Okunma`
+                      )
+                    }
+                  />
 
                   {/* Article-Specific Interactive Simulation (Always paired specifically with this article) */}
                   <div
@@ -8269,16 +8432,30 @@ export default function App() {
                     </p>
                   )}
 
-                  {/* UX2: Smart Conceptual Reading Path / Related Articles Strip */}
+                  {/* Conceptual Comprehension Priority Queue & Same-Classification-Level Articles Beneath Every Opened Article */}
                   {isExpanded && (
-                    <Suspense fallback={null}>
-                      <RelatedArticlesStrip
-                        currentArticle={article}
-                        allArticles={articles}
+                    <div className="space-y-5">
+                      <ArticlePriorityQueuePanel
+                        article={article}
                         language={language}
-                        onSelectArticle={(relId) => handleJumpToArticle(relId)}
+                        priorityQueueIndex={priorityQueueIndex}
+                        onSelectArticle={(peerArticle) => handleJumpToArticle(peerArticle.id)}
                       />
-                    </Suspense>
+                      <SameLevelTaxonomyArticles
+                        article={article}
+                        language={language}
+                        taxonomyTree={taxonomyTree}
+                        onSelectArticle={(peerArticle) => handleJumpToArticle(peerArticle.id)}
+                      />
+                      <Suspense fallback={null}>
+                        <RelatedArticlesStrip
+                          currentArticle={article}
+                          allArticles={articles}
+                          language={language}
+                          onSelectArticle={(relId) => handleJumpToArticle(relId)}
+                        />
+                      </Suspense>
+                    </div>
                   )}
                 </article>
               );
@@ -8428,6 +8605,8 @@ export default function App() {
           />
         </Suspense>
 
+        {/* SECTION 02A moved directly under the opening Hero & Projects Spotlight for immediate visibility */}
+
         {/* SECTION 02B: Interactive Science, Physics & Philosophy Applications Suite */}
         <div id="interactive-apps-suite" className="no-print below-fold-cv">
           <Suspense fallback={<div className="p-6 text-xs font-mono text-stone-500">İnteraktif bilim uygulamaları yükleniyor…</div>}>
@@ -8449,25 +8628,23 @@ export default function App() {
           </Suspense>
         </div>
 
-        {/* SECTION 02C: Simultaneous Multilingual Browser & Academic Indexing + Social Media Promotion Hub */}
-        <div id="indexing-social" className="no-print below-fold-cv scroll-mt-24 pt-6 border-t border-stone-300">
-          <Suspense fallback={<div className="p-6 text-xs font-mono text-stone-500">Küresel indeksleme merkezi yükleniyor…</div>}>
-            <GlobalIndexingAndSocialHub
-              articles={articles}
-              networkNodes={networkNodes}
-              language={language}
-              externalTriggerCount={indexingTriggerCount}
-              externalQueueAllTriggerCount={queueAllTriggerCount}
-              externalSingleArticleToQueue={singleArticleQueueTarget}
-              onPerArticleIndexedUpdate={(artId, receiptHash, indexedAt) =>
-                setPerArticleIndexedMap((prev) => ({
-                  ...prev,
-                  [artId]: { receiptHash, indexedAt },
-                }))
-              }
-            />
-          </Suspense>
-        </div>
+        {/* Dedicated Indexing Window Modal (Protected by server-side rate limiting, CSRF & SSRF shields) */}
+        <FounderLockedIndexingModal
+          isOpen={indexingModalOpen}
+          onClose={() => setIndexingModalOpen(false)}
+          articles={articles}
+          networkNodes={networkNodes}
+          language={language}
+          externalTriggerCount={indexingTriggerCount}
+          externalQueueAllTriggerCount={queueAllTriggerCount}
+          externalSingleArticleToQueue={singleArticleQueueTarget}
+          onPerArticleIndexedUpdate={(artId, receiptHash, indexedAt) =>
+            setPerArticleIndexedMap((prev) => ({
+              ...prev,
+              [artId]: { receiptHash, indexedAt },
+            }))
+          }
+        />
 
         {/* SECTION 03: AI-Powered Content Generation & Epistemological Analysis Studio */}
         <section
@@ -8530,6 +8707,9 @@ export default function App() {
             language={language}
             gatewayConfig={gatewayConfig}
             totalArticlesCount={corpusArticlesCount}
+            taxonomyTree={taxonomyTree}
+            priorityQueueIndex={priorityQueueIndex}
+            onSelectArticle={(peerArt) => handleOpenAnalysisModal(peerArt)}
             onClose={() => setActiveModalAnalysisArticle(null)}
             onAudioMeasured={(artId, minsDelta) =>
               handleRecordAnalyticsMeasurement(
@@ -8602,10 +8782,18 @@ export default function App() {
               </a>
               <span>·</span>
               <span
-                title="GitHub Pages düğümü pasif arşiv durumundadır (404 · yeniden aktifleştirme bekliyor)"
-                className="font-semibold text-stone-500"
+                title="GitHub Pages düğümü HTTP 301 ile ana merkeze yönlendirilidir; aktif GitHub yayını github.com/33EmrePelit33 üzerindedir"
+                className="font-semibold text-stone-600"
               >
-                emrepelit.github.io/science-philosophy (Pasif Arşiv · 404)
+                emrepelit.github.io/science-philosophy (HTTP 301 → Ana Hub) ·{' '}
+                <a
+                  href="https://github.com/33EmrePelit33"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#1E3A8A] hover:underline"
+                >
+                  github.com/33EmrePelit33 (Aktif · %100 Otorite → Ana Hub)
+                </a>
               </span>
               <span>·</span>
               {(
@@ -8703,13 +8891,9 @@ export default function App() {
               {t.nav.articles}
             </a>
             <span>·</span>
-            <button
-              type="button"
-              onClick={() => setAnalyticsPanelOpen(true)}
-              className="hover:text-stone-900 font-semibold text-emerald-800 cursor-pointer"
-            >
-              {APP_CHROME_I18N[language].analyticsShort}
-            </button>
+            <a href="#projects" className="hover:text-stone-900 font-semibold text-[#1E3A8A]">
+              {language === 'tr' ? 'Projeler' : 'Projects'}
+            </a>
             <span>·</span>
             <a href="#ai-studio" className="hover:text-stone-900">
               {t.nav.aiStudio}
@@ -8740,14 +8924,6 @@ export default function App() {
           isKvkkBannerVisible ? 'bottom-[88px]' : 'bottom-6'
         } right-4 z-40 items-center gap-1.5 bg-[#0F172A]/95 backdrop-blur-xs text-white border border-slate-700 px-3 py-2 rounded-xs shadow-lg text-xs font-mono transition-all`}
       >
-        <button
-          type="button"
-          onClick={() => setAnalyticsPanelOpen(true)}
-          className="px-2.5 py-1 bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold rounded-xs transition-colors cursor-pointer inline-flex items-center gap-1"
-        >
-          <BarChart3 className="w-3.5 h-3.5" />
-          <span>{APP_CHROME_I18N[language].analyticsShort}</span>
-        </button>
         <button
           type="button"
           onClick={() => setCommandPaletteOpen(true)}
@@ -8939,7 +9115,7 @@ export default function App() {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={`Hızlı Komut, ${Math.max(316, articles.length)} Makale, Denklem ve 12 Dil Gezgini`}
+          aria-label={`Hızlı Komut, ${articles.length} Amiral Gemisi Makale ve TR/EN Gezgini`}
           className="no-print fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-start justify-center p-4 pt-16"
           onClick={() => setCommandPaletteOpen(false)}
         >
@@ -8951,7 +9127,7 @@ export default function App() {
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-amber-400" />
                 <span className="font-bold">
-                  EMRE PELİT HIZLI KOMUT &amp; ARAMA PALETİ ({Math.max(316, articles.length)} MAKALE · DENKLEM · 12 DİL)
+                  EMRE PELİT HIZLI KOMUT &amp; ARAMA PALETİ ({articles.length} AMİRAL GEMİSİ ESER · TR / EN)
                 </span>
               </div>
               <div className="flex items-center gap-2">
@@ -8997,13 +9173,13 @@ export default function App() {
                       }
                     }
                   }}
-                  placeholder={`${Math.max(316, articles.length)} makale başlığı, denklem/formül, arşiv kodu, kavram veya dil ara...`}
+                  placeholder={`${articles.length} makale başlığı, denklem/formül veya kavram ara...`}
                   className="w-full pl-9 pr-4 py-2.5 text-sm bg-white border border-stone-300 focus:outline-none focus:border-[#1E3A8A] rounded-xs font-sans"
                 />
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5 mt-3 text-[11px] font-mono">
-                <span className="text-stone-500">12 Dil Hızlı Geçiş:</span>
+                <span className="text-stone-500">Yayın Dili (TR / EN):</span>
                 {WORLD_LANGUAGES.map((l) => (
                   <button
                     key={l.code}

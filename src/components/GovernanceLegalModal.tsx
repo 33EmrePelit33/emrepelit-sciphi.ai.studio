@@ -471,6 +471,11 @@ export const GovernanceLegalModal: React.FC<GovernanceLegalModalProps> = ({
           <span>{rightsErrorMessage}</span>
         </div>
       )}
+      <div className="pt-2 border-t border-stone-200 text-[11px] font-mono text-stone-600 leading-relaxed">
+        {isTurkish
+          ? '✓ Animasyon & Hareket Gizliliği: Sitedeki tüm bilimsel ve editöryal animasyonlar %100 yerel CSS/SVG ile çalışır; harici animasyon CDN’si çağrılmaz, IP/cihaz parmak izi veya kaydırma/imleç takibi yapılmaz ve tarayıcının "Azaltılmış Hareket" (prefers-reduced-motion) ayarı ile üst menüdeki Hareket düğmesi anında saygı görür.'
+          : '✓ Animation & Motion Privacy: All scientific and editorial animations run 100% locally via self-hosted CSS/SVG with zero third-party animation CDNs, zero IP leakage, zero scroll/cursor tracking, and instant WCAG 2.1 AAA prefers-reduced-motion compliance.'}
+      </div>
     </div>
   );
 
@@ -484,7 +489,7 @@ export const GovernanceLegalModal: React.FC<GovernanceLegalModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl bg-[#FBF9F5] border-2 border-stone-900 shadow-2xl rounded-xs overflow-hidden my-6 text-stone-900"
+        className="sciphi-modal-settle w-full max-w-4xl bg-[#FBF9F5] border-2 border-stone-900 shadow-2xl rounded-xs overflow-hidden my-6 text-stone-900"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -579,10 +584,10 @@ export const GovernanceLegalModal: React.FC<GovernanceLegalModalProps> = ({
                     : 'Browser preferences remain until cleared; signed-in bookmark records remain until deletion is requested; voluntary Q&A submissions are retained for a maximum of 12 months or erased immediately upon request; aggregate reading counters contain zero personal identifiers.'}
                 </li>
                 <li>
-                  <strong>{isTurkish ? 'Anonim Makale Okunma, Akademik Merkez & Sanayi Ekosistemi Dağılımı (GDPR Recital 26 / KVKK m.28/1-b):' : 'Anonymized Per-Article Academic Hub & Industrial Ecosystem Analytics (GDPR Recital 26 / KVKK Art. 28/1-b):'}</strong>{' '}
+                  <strong>{isTurkish ? 'Bağımsız ve Rıza Kapılı Analitik (GA4 / GSC / Plausible / Umami):' : 'Independent Consent-Gated Analytics (GA4 / GSC / Plausible / Umami):'}</strong>{' '}
                   {isTurkish
-                    ? 'Her makalenin yanında ve Analitik panelinde gösterilen 11 düğüm toplam okunmaları, 12 ülke / 60 akademik merkez ve Silikon Vadisi dâhil 6 küresel sanayi ekosistemi (31 kuruluş) dağılımları kesinlikle kişisel veri (PII), bireysel IP adresi, cihaz parmak izi, çerez kimliği veya çalışan/öğrenci profili içermez. Tekilleştirme (singling-out) riskini önlemek için 5’ten az okunmaya sahip tekil kurum hücreleri otomatik olarak "< 5 (k-Anonim)" şeklinde maskelenir (k ≥ 5). Kurum adları yalnızca anonim istatistiksel dağılımı temsil eder; herhangi bir kurumsal ortaklık, sponsorluk veya bireysel takip anlamına gelmez. Yeni tarayıcı ölçümleri ve analitik localStorage kayıtları yalnızca açık rızanızla (opt-in) çalışır ve rıza geri çekildiğinde otomatik silinir.'
-                    : 'Per-article 11-node global read totals, 12-country / 60 academic hub distributions, and Silicon Valley / 6 global industrial ecosystem breakdowns contain zero personal data (PII), IP addresses, browser fingerprints, cookies, or employee/student profiles. To prevent singling-out under GDPR Recital 26 and KVKK anonymization guidelines, institutional cells below 5 reads are automatically masked as "< 5 (k-Anonim)" (k ≥ 5). Listed institution names represent anonymized statistical distribution only and do not imply endorsement or individual tracking. Browser analytics recording and non-essential analytics localStorage remain strictly opt-in and are purged immediately upon consent withdrawal (GDPR Art. 7(3)).'}
+                    ? 'Platformda sentetik çarpanlı sayaçlar veya doğrulanmamış kurumsal okur dağılımları kullanılmaz. Harici analitik betikleri (Google Analytics 4, Plausible, Umami) yalnızca açık rızanızla (opt-in) yüklenir; rıza reddedildiğinde veya geri çekildiğinde tüm analitik kayıtları otomatik temizlenir.'
+                    : 'This platform uses no synthetic multiplier counters or unverified institutional reader lists. External analytics scripts (Google Analytics 4, Plausible, Umami) load strictly after explicit opt-in consent and are cleared immediately upon withdrawal (GDPR Art. 7(3)).'}
                 </li>
                 <li>
                   <strong>{isTurkish ? 'Denetim Makamına Şikayet Hakkı (GDPR Madde 77 / KVKK m.14):' : 'Right to Lodge a Complaint (GDPR Art. 77 / KVKK Art. 14):'}</strong>{' '}
@@ -678,10 +683,10 @@ export const GovernanceLegalModal: React.FC<GovernanceLegalModalProps> = ({
                     : 'Hosting and optional signed-in/Q&A records reside in the European cloud region (europe-west2). AI requests run strictly server-side (/api/*). Reader emails are never disclosed publicly or transmitted to uncontracted third-party relays, remaining strictly in the first-party controller queue for emrepelit39@gmail.com.'}
                 </li>
                 <li>
-                  <strong>{isTurkish ? 'Anonim Hale Getirme ve k-Anonimlik Güvencesi (KVKK m.3, m.7, m.28/1-b & GDPR Recital 26):' : 'Anonymization & k-Anonymity Safeguards (KVKK Art. 3, 7, 28/1-b & GDPR Recital 26):'}</strong>{' '}
+                  <strong>{isTurkish ? 'Doğrulanabilir Analitik ve Ön-Rıza Koruması (KVKK m.5/1 & GDPR Recital 26):' : 'Verifiable Analytics & Pre-Consent Safeguards (KVKK Art. 5/1 & GDPR Recital 26):'}</strong>{' '}
                   {isTurkish
-                    ? '11 düğümlü 301 ağında her makale için hesaplanan küresel okunma sayıları ile akademik merkez ve Silikon Vadisi / sanayi kuruluşu dağılımları kişisel veri olmaksızın anonim toplulaştırma esasına dayanır. Bireysel okur kimliğini tekilleştirebilecek 5’in altındaki kurum hücreleri (< 5) k-anonimlik kuralıyla maskelenir; açık rıza (opt-in) verilmeden tarayıcınızda hiçbir analitik localStorage kaydı oluşturulmaz ve rıza geri çekildiğinde tüm analitik kayıtlar anında temizlenir.'
-                    : 'Per-article global read counts across all 11 network nodes and academic/industrial ecosystem breakdowns operate strictly on anonymized aggregate data with zero PII. Institutional cells below 5 reads are suppressed via k-anonymity (k ≥ 5) to eliminate singling-out risks; zero non-essential analytics localStorage keys are written prior to explicit opt-in consent, and withdrawal purges them immediately.'}
+                    ? 'Sitede doğrulanmamış kurumsal okur listeleri veya yapay çarpanlı sayaçlar bulunmaz; açık rıza (opt-in) verilmeden tarayıcınızda hiçbir harici analitik betiği veya analitik localStorage kaydı oluşturulmaz ve rıza geri çekildiğinde tüm analitik kayıtlar anında temizlenir.'
+                    : 'No unverified institutional readership lists or synthetic multiplier counters exist on this site; zero external analytics scripts or non-essential localStorage keys are written prior to explicit opt-in consent, and withdrawal purges them immediately.'}
                 </li>
                 <li>
                   <strong>{isTurkish ? 'KVKK Madde 11 & GDPR Madde 15–22 Kapsamındaki Haklarınız:' : 'Your Rights under KVKK Art. 11 & GDPR Art. 15–22:'}</strong>{' '}
@@ -740,10 +745,10 @@ export const GovernanceLegalModal: React.FC<GovernanceLegalModalProps> = ({
                     : 'AI analysis, translation, and 12-language TTS run strictly behind rate-limited backend /api/* proxy endpoints. API keys are never exposed to the browser.'}
                 </li>
                 <li>
-                  <strong>{isTurkish ? 'Ölçüm, 11 Düğüm Mutabakatı ve KVKK/GDPR Anonimleştirme Şeffaflığı:' : 'Telemetry, 11-Node Reconciliation & KVKK/GDPR Anonymization Transparency:'}</strong>{' '}
+                  <strong>{isTurkish ? 'Doğrulanabilir Ölçüm ve Editöryal Şeffaflık:' : 'Verifiable Telemetry & Editorial Transparency:'}</strong>{' '}
                   {isTurkish
-                    ? 'Analitik panelindeki 11 düğüm toplamı (3 canlı + 8 senkron 301 düğümü) ile 318+ makale dökümü, 12 ülke / 60 akademik merkez ve Silikon Vadisi dâhil 6 küresel sanayi ekosistemi (31 kuruluş) kümülatif toplamları matematiksel olarak %100 birebir eşitlenir. Tüm kurumsal dağılımlar kişisel veri (IP/çerez/kimlik) barındırmaz; tekil makalelerde 5’in altındaki kurum hücreleri KVKK ve GDPR Recital 26 uyarınca "< 5 (k-Anonim)" olarak maskelenir ve yeni tarayıcı ölçümleri yalnızca açık rıza (opt-in) ile etkinleştirilir.'
-                    : 'All 11-node totals (3 live + 8 synchronized 301 nodes), 318+ per-article breakdowns, 12-country / 60 academic hubs, and Silicon Valley / 6 global industrial ecosystems reconcile with exact integer arithmetic. All institutional breakdowns are strictly non-PII, enforce k ≥ 5 small-cell masking under GDPR Recital 26 & KVKK, and gate live browser measurement strictly behind opt-in consent.'}
+                    ? 'Trafik ve arama görünürlüğü yalnızca bağımsız Google Analytics 4, Google Search Console ve Plausible/Umami entegrasyonlarıyla rıza kapısı altında ölçülür. Türkçe ve İngilizce amiral gemisi makalelerde Bilim Felsefesi & Kelam Denemeleri ile Teknik Tasarım & Simülasyon Notları açıkça ayrılır.'
+                    : 'Traffic and search visibility are measured strictly via independent consent-gated Google Analytics 4, Google Search Console, and Plausible/Umami integrations. Bilingual Turkish and English flagship works clearly separate Philosophy of Science & Kalam Essays from Technical Design & Simulation Notes.'}
                 </li>
                 <li>
                   <strong>{isTurkish ? 'Cloud Run, Özel Alan Adı ve Gerçek HTTP 301:' : 'Cloud Run, Custom Domains & HTTP 301 Consolidation:'}</strong>{' '}

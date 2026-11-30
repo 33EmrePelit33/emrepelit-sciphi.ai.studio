@@ -1,12 +1,38 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
-  <title>Emre Pelit — Sci-Phil Bilim, Felsefe, Video &amp; Test Arşivi</title>
-  <subtitle>Her makaleye özel süre kısıtsız 12 dilli sentetik kültürel sesli HTML5 geniş özet video, kullanıcı kontrollü tonlama, çoktan seçmeli kavrama testleri ve interaktif uygulamalar</subtitle>
+  <title>Emre Pelit — Sci-Phil Bilim, Felsefe, Projeler, Video &amp; Test Arşivi</title>
+  <subtitle>SciPhi-Clone ve HOLO-KAPU v1.0 bağımsız Ar-Ge projeleri ile her makaleye özel simülatörler, bilimsel animasyon videolar ve çok dilli sesli anlatım</subtitle>
   <link rel="alternate" type="text/html" href="https://emrepelit-sciphi.ai.studio/" />
   <link rel="self" type="application/atom+xml" href="https://emrepelit-sciphi.ai.studio/atom.xml" />
   <id>https://emrepelit-sciphi.ai.studio/</id>
-  <updated>2026-11-24T20:28:40.737Z</updated>
+  <updated>2026-11-27T16:17:51.857Z</updated>
   <rights>© 2026 Emre Pelit. Tüm Hakları Emre Pelit&apos;e Aittir.</rights>
+  <entry xml:lang="tr">
+    <title>PROJE 01: SciPhi-Clone: Kişilik Çekirdekli, Bilişsel Dijital İkiz ve Hibrit CPU–QPU Karar Mimarisine Sahip Modüler İnsan Benzetimi</title>
+    <link rel="alternate" type="text/html" href="https://emrepelit-sciphi.ai.studio/projects/sciphi-clone" />
+    <id>https://emrepelit-sciphi.ai.studio/projects/sciphi-clone</id>
+    <published>2026-04-24T12:00:00.000Z</published>
+    <updated>2026-04-24T12:00:00.000Z</updated>
+    <author>
+      <name>Emre Pelit</name>
+      <uri>https://emrepelit-sciphi.ai.studio/</uri>
+    </author>
+    <category term="Research Project" />
+    <summary type="text">SciPhi-Clone; Neo4j/LightRAG kişilik bellek grafiğini, OpenQASM/Quirk-E kuantum Born-kuralı olasılık örneklemesini, öncelikli Kafa CPU switch-case güvenlik filtresini, yerel EEG-BCI entegrasyonunu ve Butlin vd. (2025) 14 bilinç göstergesi şeffaflık denetimini tek bir açık kaynaklı bilişsel dijital ikiz mimarisinde birleştirir. [Quirk-E / OpenQASM Born Çöküşü ve Kafa CPU switch-case İnteraktif Simülatörü · SciPhi-Clone 5-Sahneli Bilimsel Animasyon Videosu &amp; 70+ Dil Sesli Anlatım · 70+ Dil Sesli Anlatım]</summary>
+  </entry>
+  <entry xml:lang="tr">
+    <title>PROJE 02: Sci-Phil Işınlanma Protokolü (HOLO-KAPU v1.0): Holografik Bilgi-Kuramsal Aktarım, Kuantum Dolanıklık ve Dijital İkiz Mimarisi</title>
+    <link rel="alternate" type="text/html" href="https://emrepelit-sciphi.ai.studio/projects/holo-kapu" />
+    <id>https://emrepelit-sciphi.ai.studio/projects/holo-kapu</id>
+    <published>2026-05-01T12:00:00.000Z</published>
+    <updated>2026-05-01T12:00:00.000Z</updated>
+    <author>
+      <name>Emre Pelit</name>
+      <uri>https://emrepelit-sciphi.ai.studio/</uri>
+    </author>
+    <category term="Research Project" />
+    <summary type="text">HOLO-KAPU v1.0; kopyalamama teoremi, ER = EPR kuantum dolanıklık köprüleri, Wheeler–DeWitt zamansızlık çerçevesi, Landauer enerji-entropi sınırları (E_min = k_B·T·ln 2), yüzey kodu kuantum hata düzeltme (QEC) ve Biyolojik Dışlama etik kırmızı çizgisi üzerine kurulu 3 fazlı holografik bilgi aktarımı mimarisidir. [HOLO-KAPU v1.0 Faz 1 Kuantum Sadakat, CHSH Bell &amp; Landauer Entropi Simülatörü · HOLO-KAPU v1.0 5-Sahneli Bilimsel Animasyon Videosu &amp; 70+ Dil Sesli Anlatım · 70+ Dil Sesli Anlatım]</summary>
+  </entry>
   <entry xml:lang="en">
     <title>The Most Practical Way for a Human to Understand the Creator</title>
     <link rel="alternate" type="text/html" href="https://emrepelit-sciphi.ai.studio/en/article/the-most-practical-way-for-a-human-to-understand-the-creator-320" />

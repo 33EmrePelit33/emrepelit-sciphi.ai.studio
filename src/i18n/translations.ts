@@ -13,31 +13,28 @@ export interface WorldLanguageMeta {
 }
 
 export const WORLD_LANGUAGES: WorldLanguageMeta[] = [
-  // 12 World Languages
-  { code: 'tr', label: 'TR - Türkçe', shortLabel: 'TR', nativeName: 'Türkçe', bcp47: 'tr-TR', speechLang: 'tr-TR', dir: 'ltr', tier: 'world12', countryHint: 'Türkiye' },
-  { code: 'en', label: 'EN - English (USA / UK / AU / CA / NZ / SG)', shortLabel: 'EN', nativeName: 'English', bcp47: 'en-US', speechLang: 'en-US', dir: 'ltr', tier: 'world12', countryHint: 'USA · UK · AU · CA · NZ · SG' },
-  { code: 'es', label: 'ES - Español', shortLabel: 'ES', nativeName: 'Español', bcp47: 'es-ES', speechLang: 'es-ES', dir: 'ltr', tier: 'world12', countryHint: 'España · LATAM' },
-  { code: 'de', label: 'DE - Deutsch (DE / CH / AT / LI)', shortLabel: 'DE', nativeName: 'Deutsch', bcp47: 'de-DE', speechLang: 'de-DE', dir: 'ltr', tier: 'world12', countryHint: 'DE · CH · AT · LI' },
-  { code: 'fr', label: 'FR - Français (FR / CH / BE / LU / CA)', shortLabel: 'FR', nativeName: 'Français', bcp47: 'fr-FR', speechLang: 'fr-FR', dir: 'ltr', tier: 'world12', countryHint: 'FR · CH · BE · LU' },
-  { code: 'ru', label: 'RU - Русский', shortLabel: 'RU', nativeName: 'Русский', bcp47: 'ru-RU', speechLang: 'ru-RU', dir: 'ltr', tier: 'world12', countryHint: 'Россия' },
-  { code: 'ar', label: 'AR - العربية (BAE / MENA)', shortLabel: 'AR', nativeName: 'العربية', bcp47: 'ar-SA', speechLang: 'ar-SA', dir: 'rtl', tier: 'world12', countryHint: 'UAE · MENA' },
-  { code: 'zh', label: 'ZH - 中文 (简体 · HK / SG)', shortLabel: 'ZH', nativeName: '中文', bcp47: 'zh-CN', speechLang: 'zh-CN', dir: 'ltr', tier: 'world12', countryHint: 'CN · HK · SG' },
-  { code: 'ja', label: 'JA - 日本語 (Japonya)', shortLabel: 'JA', nativeName: '日本語', bcp47: 'ja-JP', speechLang: 'ja-JP', dir: 'ltr', tier: 'world12', countryHint: 'Japan' },
-  { code: 'pt', label: 'PT - Português', shortLabel: 'PT', nativeName: 'Português', bcp47: 'pt-BR', speechLang: 'pt-BR', dir: 'ltr', tier: 'world12', countryHint: 'PT · BR' },
-  { code: 'it', label: 'IT - Italiano (IT / CH)', shortLabel: 'IT', nativeName: 'Italiano', bcp47: 'it-IT', speechLang: 'it-IT', dir: 'ltr', tier: 'world12', countryHint: 'IT · CH' },
-  { code: 'ko', label: 'KO - 한국어 (Güney Kore)', shortLabel: 'KO', nativeName: '한국어', bcp47: 'ko-KR', speechLang: 'ko-KR', dir: 'ltr', tier: 'world12', countryHint: 'South Korea' },
-  // Additional Languages of the World's Top 20 Most Developed Countries (UN HDI Top 20)
-  { code: 'no', label: 'NO - Norsk (Norveç · HDI #2)', shortLabel: 'NO', nativeName: 'Norsk', bcp47: 'nb-NO', speechLang: 'nb-NO', dir: 'ltr', tier: 'hdi20', countryHint: 'Norway' },
-  { code: 'is', label: 'IS - Íslenska (İzlanda · HDI #3)', shortLabel: 'IS', nativeName: 'Íslenska', bcp47: 'is-IS', speechLang: 'is-IS', dir: 'ltr', tier: 'hdi20', countryHint: 'Iceland' },
-  { code: 'da', label: 'DA - Dansk (Danimarka · HDI #5)', shortLabel: 'DA', nativeName: 'Dansk', bcp47: 'da-DK', speechLang: 'da-DK', dir: 'ltr', tier: 'hdi20', countryHint: 'Denmark' },
-  { code: 'sv', label: 'SV - Svenska (İsveç · HDI #6)', shortLabel: 'SV', nativeName: 'Svenska', bcp47: 'sv-SE', speechLang: 'sv-SE', dir: 'ltr', tier: 'hdi20', countryHint: 'Sweden' },
-  { code: 'nl', label: 'NL - Nederlands (Hollanda & Belçika · HDI #10)', shortLabel: 'NL', nativeName: 'Nederlands', bcp47: 'nl-NL', speechLang: 'nl-NL', dir: 'ltr', tier: 'hdi20', countryHint: 'Netherlands · Belgium' },
-  { code: 'fi', label: 'FI - Suomi (Finlandiya · HDI #12)', shortLabel: 'FI', nativeName: 'Suomi', bcp47: 'fi-FI', speechLang: 'fi-FI', dir: 'ltr', tier: 'hdi20', countryHint: 'Finland' },
-  { code: 'ga', label: 'GA - Gaeilge (İrlanda · HDI #7)', shortLabel: 'GA', nativeName: 'Gaeilge', bcp47: 'ga-IE', speechLang: 'ga-IE', dir: 'ltr', tier: 'hdi20', countryHint: 'Ireland' },
-  { code: 'lb', label: 'LB - Lëtzebuergesch (Lüksemburg · HDI #20)', shortLabel: 'LB', nativeName: 'Lëtzebuergesch', bcp47: 'lb-LU', speechLang: 'lb-LU', dir: 'ltr', tier: 'hdi20', countryHint: 'Luxembourg' },
-  { code: 'rm', label: 'RM - Rumantsch (İsviçre · HDI #1)', shortLabel: 'RM', nativeName: 'Rumantsch', bcp47: 'rm-CH', speechLang: 'rm-CH', dir: 'ltr', tier: 'hdi20', countryHint: 'Switzerland' },
-  { code: 'ms', label: 'MS - Bahasa Melayu (Singapur · HDI #9)', shortLabel: 'MS', nativeName: 'Bahasa Melayu', bcp47: 'ms-MY', speechLang: 'ms-MY', dir: 'ltr', tier: 'hdi20', countryHint: 'Singapore' },
-  { code: 'ta', label: 'TA - தமிழ் (Singapur · HDI #9)', shortLabel: 'TA', nativeName: 'தமிழ்', bcp47: 'ta-IN', speechLang: 'ta-IN', dir: 'ltr', tier: 'hdi20', countryHint: 'Singapore' },
+  {
+    code: 'tr',
+    label: 'TR - Türkçe',
+    shortLabel: 'TR',
+    nativeName: 'Türkçe',
+    bcp47: 'tr-TR',
+    speechLang: 'tr-TR',
+    dir: 'ltr',
+    tier: 'world12',
+    countryHint: 'Türkiye',
+  },
+  {
+    code: 'en',
+    label: 'EN - English',
+    shortLabel: 'EN',
+    nativeName: 'English',
+    bcp47: 'en-US',
+    speechLang: 'en-US',
+    dir: 'ltr',
+    tier: 'world12',
+    countryHint: 'International',
+  },
 ];
 
 export function getLanguageMeta(lang: LanguageCode): WorldLanguageMeta {

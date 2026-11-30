@@ -1302,18 +1302,14 @@ export const ControlAndCloudPanel: React.FC<ControlAndCloudPanelProps> = ({
                           className={
                             isLive
                               ? 'text-emerald-700 text-[10px]'
-                              : isPassiveGithub
-                                ? 'text-amber-700 text-[10px]'
-                                : 'text-stone-500 text-[10px]'
+                              : 'text-stone-500 text-[10px]'
                           }
                         >
-                          ({isLive ? 'Canlı 200 OK' : isPassiveGithub ? 'Pasif Arşiv · 404' : 'HTTP 301 → Ana Hub'})
+                          ({isLive ? 'Canlı 200 OK' : 'HTTP 301 → Ana Hub'})
                         </span>
                       </span>
                       <span className="text-emerald-800 font-bold text-[10px] shrink-0">
-                        {isPassiveGithub
-                          ? '⏸ Pasif Arşiv (Yeniden Aktifleştirme Bekliyor)'
-                          : `✓ TLS 1.3 · CSP · WAF · Kurucu Kilitli ${auditSite?.sha256Seal ? `(${auditSite.sha256Seal.slice(0, 8)})` : ''}`}
+                        {`✓ TLS 1.3 · CSP · WAF · Kurucu Kilitli ${auditSite?.sha256Seal ? `(${auditSite.sha256Seal.slice(0, 8)})` : ''}`}
                       </span>
                     </div>
                   );

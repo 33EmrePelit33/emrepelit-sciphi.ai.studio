@@ -39,7 +39,7 @@ export const EmrePelitCVMenu: React.FC<EmrePelitCVMenuProps> = ({
   totalArticlesCount,
 }) => {
   const [zoomDocument, setZoomDocument] = useState<boolean>(false);
-  const safeArticlesCount = Math.max(316, totalArticlesCount);
+  const safeArticlesCount = Math.max(1, totalArticlesCount);
 
   const labelMap: Record<
     string,
@@ -69,8 +69,8 @@ export const EmrePelitCVMenu: React.FC<EmrePelitCVMenuProps> = ({
         'Yapay Zeka ve Otonom Robotik Geliştiricisi | Bilgisayar Programcısı · Telif sicili ve güncel özgeçmiş (CV) belgesi',
       openBtn: 'Özgeçmiş (CV) Açılır Menüsünü Aç',
       closeBtn: 'Özgeçmiş (CV) Açılır Menüsünü Kapat',
-      ownershipTitle: 'Münhasır Yazar Mülkiyeti ve Telif Hakları Beyanı (%100 Emre Pelit)',
-      ownershipDesc: `Bu platformda (emrepelit-sciphi.ai.studio Kanonik Ana Hub), 301 ağında ve emrepelit7337.blogspot.com üzerinde yer alan ${safeArticlesCount} adet bilim, felsefe ve teknoloji makalesinin tamamı, makale özetleri, kavramsal tezleri ve matematiksel simülasyon kurguları münhasıran Emre Pelit'e aittir.`,
+      ownershipTitle: 'Münhasır Yazar Mülkiyeti ve Akademik Kimlik Ayrımı (%100 Emre Pelit)',
+      ownershipDesc: `Bu bağımsız yazar arşivinde Türkçe ve İngilizce dillerinde yayımlanan ${safeArticlesCount} adet kaynakçalı amiral gemisi makale, açık kaynak SciPhi-Clone prototipi ve kavramsal simülasyonlar Emre Pelit'e aittir. Kimlik ayrımı notu: TÜBİTAK UME bünyesinde sertlik metrolojisi ve kalibrasyon çalışmaları yayımlayan Ercan Pelit ayrı bir araştırmacıdır ve bu arşive dahil değildir.`,
       cvDocumentTitle: 'Güncel Özgeçmiş (CV) PDF Belgesi — Emre Pelit (2 Sayfa)',
       personalTitle: 'İletişim & Doğrulanmış Profiller',
       achievementsTitle: 'Başarılar, Burslar ve Ödüller',
@@ -86,11 +86,11 @@ export const EmrePelitCVMenu: React.FC<EmrePelitCVMenuProps> = ({
     en: {
       dropdownTitle: 'Emre Pelit — Official Curriculum Vitae (CV) & Exclusive Authorship Menu',
       dropdownSubtitle:
-        'AI & Autonomous Robotics Developer | Computer Programmer · Official CV and 100% exclusive authorship registry',
+        'AI & Autonomous Robotics Developer | Computer Programmer · Official CV and authorship disambiguation registry',
       openBtn: 'Open Emre Pelit CV Dropdown',
       closeBtn: 'Close Emre Pelit CV Dropdown',
-      ownershipTitle: 'Declaration of Exclusive Authorship & Copyright (100% Emre Pelit)',
-      ownershipDesc: `All ${safeArticlesCount} Science, Philosophy & Technology articles, abstracts, theoretical frameworks, and mathematical simulation models published on this Canonical Main Hub (emrepelit-sciphi.ai.studio) belong exclusively to Emre Pelit.`,
+      ownershipTitle: 'Declaration of Exclusive Authorship & Author Disambiguation',
+      ownershipDesc: `All ${safeArticlesCount} bilingual (Turkish/English) peer-reviewed-cited flagship works, the open-source SciPhi-Clone prototype, and conceptual simulations published on this independent archive belong to Emre Pelit. Disambiguation note: Hardness metrology and calibration papers by Ercan Pelit (TÜBİTAK UME) belong to a distinct researcher and are explicitly excluded from Emre Pelit's profile.`,
       cvDocumentTitle: 'Updated Curriculum Vitae (CV) PDF — Emre Pelit (2 Pages)',
       personalTitle: 'Contact & Verified Profiles',
       achievementsTitle: 'Achievements, Scholarships & Awards',
@@ -592,10 +592,10 @@ export const EmrePelitCVMenu: React.FC<EmrePelitCVMenuProps> = ({
 
                     <div className="space-y-1 pt-3 border-t border-stone-200">
                       <div className="font-bold text-sm text-stone-900">
-                        Bilim, Felsefe ve Teknoloji Yayınları (emrepelit-sciphi.ai.studio)
+                        Bağımsız Bilim Felsefesi &amp; Açık Kaynak Teknik Yayınları
                       </div>
                       <p className="font-academic-body text-stone-700 leading-relaxed">
-                        Yapay zeka, kuantum fiziği, astronomi, zihin felsefesi ve otonom sistemler üzerine yayımlanan 300&apos;ü aşkın özgün makale ve teknik inceleme.
+                        Türkçe ve İngilizce dillerinde birincil hakemli kaynakçayla hazırlanmış {safeArticlesCount} amiral gemisi makale (Bilim Felsefesi &amp; Kelam Denemeleri ile Teknik Tasarım &amp; Simülasyon Notları ayrımıyla) ve açık kaynak SciPhi-Clone (Python + Neo4j/LightRAG + OpenQASM 3.0) prototipi.
                       </p>
                     </div>
 

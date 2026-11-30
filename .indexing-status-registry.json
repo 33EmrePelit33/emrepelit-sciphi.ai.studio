@@ -115,5 +115,111 @@
         "https://emrepelit-sciphi.ai.studio/ko/nonmun/the-fundamental-difference-between-a-qpu-and-the-heart-318"
       ]
     }
-  ]
+  ],
+  "projectsIndexing": {
+    "lastIndexedAt": "2026-11-27T16:17:56.767Z",
+    "batchId": "IDX-PROJ-23L-2BAD7ADB5109",
+    "primaryHttpStatus": 200,
+    "totalProjectUrlsSubmitted": 105,
+    "projectsCount": 2,
+    "languagesCount": 23,
+    "engineResults": [
+      {
+        "engine": "indexnow-org",
+        "endpoint": "https://api.indexnow.org/indexnow",
+        "httpStatus": 200,
+        "batchesSent": 1
+      },
+      {
+        "engine": "bing-indexnow",
+        "endpoint": "https://www.bing.com/indexnow",
+        "httpStatus": 200,
+        "batchesSent": 1
+      },
+      {
+        "engine": "yandex-indexnow",
+        "endpoint": "https://yandex.com/indexnow",
+        "httpStatus": 200,
+        "batchesSent": 1
+      },
+      {
+        "engine": "seznam-indexnow",
+        "endpoint": "https://search.seznam.cz/indexnow",
+        "httpStatus": 200,
+        "batchesSent": 1
+      },
+      {
+        "engine": "naver-indexnow",
+        "endpoint": "https://searchadvisor.naver.com/indexnow",
+        "httpStatus": 200,
+        "batchesSent": 1
+      },
+      {
+        "engine": "google-pubsubhubbub (/rss.xml)",
+        "endpoint": "https://pubsubhubbub.appspot.com/",
+        "httpStatus": 204,
+        "batchesSent": 1
+      },
+      {
+        "engine": "google-pubsubhubbub (/atom.xml)",
+        "endpoint": "https://pubsubhubbub.appspot.com/",
+        "httpStatus": 204,
+        "batchesSent": 1
+      },
+      {
+        "engine": "superfeedr-websub (/rss.xml)",
+        "endpoint": "https://pubsubhubbub.superfeedr.com/",
+        "httpStatus": 204,
+        "batchesSent": 1
+      }
+    ],
+    "perProjectReceipts": [
+      {
+        "id": "sciphi-clone",
+        "slug": "sciphi-clone",
+        "orderLabel": "PROJE 01",
+        "shortName": "SciPhi-Clone",
+        "title": "SciPhi-Clone: Kişilik Çekirdekli, Bilişsel Dijital İkiz ve Hibrit CPU–QPU Karar Mimarisine Sahip Modüler İnsan Benzetimi",
+        "canonicalUrlTr": "https://emrepelit-sciphi.ai.studio/projects/sciphi-clone",
+        "canonicalUrlEn": "https://emrepelit-sciphi.ai.studio/en/projects/sciphi-clone",
+        "simulatorUrl": "https://emrepelit-sciphi.ai.studio/projects/sciphi-clone?view=simulator",
+        "videoAndVoiceoverUrl": "https://emrepelit-sciphi.ai.studio/projects/sciphi-clone?view=media",
+        "pdfUrl": "https://emrepelit-sciphi.ai.studio/assets/aistudio/SciPhi-Clone_89f5da60.pdf",
+        "urls23LangsCount": 23,
+        "receiptHash": "52E2375DBDBC2F",
+        "indexedAt": "2026-11-27T16:17:56.767Z",
+        "channelsCovered": {
+          "webNetworksCount": 11,
+          "searchEnginesCount": 12,
+          "webProvidersCount": 22,
+          "discoveryPortalsCount": 14,
+          "academicIndexesCount": 18,
+          "webBrowsersCount": 10
+        }
+      },
+      {
+        "id": "holo-kapu",
+        "slug": "holo-kapu",
+        "orderLabel": "PROJE 02",
+        "shortName": "HOLO-KAPU v1.0",
+        "title": "Sci-Phil Işınlanma Protokolü (HOLO-KAPU v1.0): Holografik Bilgi-Kuramsal Aktarım, Kuantum Dolanıklık ve Dijital İkiz Mimarisi",
+        "canonicalUrlTr": "https://emrepelit-sciphi.ai.studio/projects/holo-kapu",
+        "canonicalUrlEn": "https://emrepelit-sciphi.ai.studio/en/projects/holo-kapu",
+        "simulatorUrl": "https://emrepelit-sciphi.ai.studio/projects/holo-kapu?view=simulator",
+        "videoAndVoiceoverUrl": "https://emrepelit-sciphi.ai.studio/projects/holo-kapu?view=media",
+        "pdfUrl": "https://emrepelit-sciphi.ai.studio/assets/aistudio/Sci-Phil_I__nlanma_Protokol___HOLO-KAPU_v1.0____Kapsaml__Proje_Raporu_dd54ff80.pdf",
+        "urls23LangsCount": 23,
+        "receiptHash": "711F67225025BA",
+        "indexedAt": "2026-11-27T16:17:56.767Z",
+        "channelsCovered": {
+          "webNetworksCount": 11,
+          "searchEnginesCount": 12,
+          "webProvidersCount": 22,
+          "discoveryPortalsCount": 14,
+          "academicIndexesCount": 18,
+          "webBrowsersCount": 10
+        }
+      }
+    ]
+  }
 }

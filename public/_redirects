@@ -1,13 +1,21 @@
-# HTTP 301 Redirects for Legacy Nodes & Satellite Domains -> Canonical Main Hub
+# HTTP 301 Permanent Redirects — 100% Authority Consolidation onto https://emrepelit-sciphi.ai.studio
+# Covers ALL Articles (320+) & ALL Research Projects (PROJE 01: SciPhi-Clone & PROJE 02: HOLO-KAPU v1.0)
+https://science-philosophy.grok.me/* https://emrepelit-sciphi.ai.studio/:splat 301!
 https://sci-phi.ai.studio/* https://emrepelit-sciphi.ai.studio/:splat 301!
 https://sci-phil.ai.studio/* https://emrepelit-sciphi.ai.studio/:splat 301!
 https://science-philosophy.ai.studio/* https://emrepelit-sciphi.ai.studio/:splat 301!
 https://science-philosophy-emre-pelit.ai.studio/* https://emrepelit-sciphi.ai.studio/:splat 301!
 https://emre-pelit-sci-phil.ai.studio/* https://emrepelit-sciphi.ai.studio/:splat 301!
+https://emrepelit.github.io/science-philosophy/* https://emrepelit-sciphi.ai.studio/:splat 301!
 https://emrepelit-sci-phi.ai.studio/* https://emrepelit-sciphi.ai.studio/:splat 301!
-https://science-philosophy.grok.me/* https://emrepelit-sciphi.ai.studio/:splat 301!
 
-# SPA Fallback Rules (prevents PERMISSION_DENIED / 404 on /archive and multilingual subpaths)
+# SPA Fallback Rules (prevents PERMISSION_DENIED / 404 on /archive, /projects and 23-language subpaths)
 /archive /index.html 200
 /:lang/archive /index.html 200
+/projects /index.html 200
+/projects/:slug /index.html 200
+/:lang/projects /index.html 200
+/:lang/projects/:slug /index.html 200
+/:lang/projeler /index.html 200
+/:lang/projeler/:slug /index.html 200
 /* /index.html 200

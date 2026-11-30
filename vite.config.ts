@@ -4,68 +4,88 @@ import path from 'path';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-export default defineConfig(() => {
+export default defineConfig(({ command }) => {
   return {
     plugins: [
       react(),
       tailwindcss(),
-      VitePWA({
-        registerType: 'autoUpdate',
-        includeAssets: [
-          'favicon.ico',
-          'apple-touch-icon.png',
-          'icon.svg',
-          'pwa-192x192.png',
-          'pwa-512x512.png',
-          'pwa-maskable-512x512.png',
-          'sciphil-app-icon.jpg',
-        ],
-        manifest: {
-          id: '/',
-          name: 'Emre Pelit — Sci-Phil Ana Hub & 301 Akademik Ağı',
-          short_name: 'Sci-Phil',
-          description:
-            'Emre Pelit Bilim ve Felsefe (Sci-Phil) Ana Hub Platformu: 316 Özgün Makale, Önceki Bilimsel Araştırmalar & Yerleşik Kabuller, Simülasyon Laboratuvarı, 12 Dil Seslendirici ve 10 Resmi 301 Ağı.',
-          theme_color: '#1E3A8A',
-          background_color: '#0F172A',
-          display: 'standalone',
-          start_url: '/',
-          scope: '/',
-          lang: 'tr',
-          dir: 'ltr',
-          categories: ['education', 'science', 'books', 'reference'],
-          icons: [
+      ...(command === 'build'
+        ? [
+            VitePWA({
+              registerType: 'autoUpdate',
+              includeAssets: [
+                'favicon.ico',
+                'apple-touch-icon.png',
+                'icon.svg',
+                'pwa-192x192.png',
+                'pwa-512x512.png',
+                'pwa-maskable-512x512.png',
+                'sciphil-app-icon.jpg',
+              ],
+              manifest: {
+                id: '/',
+                name: 'Emre Pelit — Sci-Phil Ana Hub & 301 Akademik Ağı',
+                short_name: 'Sci-Phil',
+                description:
+                  'Emre Pelit Bilim ve Felsefe (Sci-Phil) Ana Hub Platformu: 320+ Özgün Makale, SciPhi-Clone & HOLO-KAPU v1.0 Ar-Ge Projeleri, Simülasyon Laboratuvarı, 23 Dil Kanonik Arşiv ve Çok Dilli Seslendirici.',
+                theme_color: '#1E3A8A',
+                background_color: '#0F172A',
+                display: 'standalone',
+                start_url: '/',
+                scope: '/',
+                lang: 'tr',
+                dir: 'ltr',
+                categories: ['education', 'science', 'books', 'reference'],
+                icons: [
+                  {
+                    src: '/pwa-192x192.png',
+                    sizes: '192x192',
+                    type: 'image/png',
+                    purpose: 'any',
+                  },
+                  {
+                    src: '/pwa-512x512.png',
+                    sizes: '512x512',
+                    type: 'image/png',
+                    purpose: 'any',
+                  },
+                  {
+                    src: '/pwa-maskable-512x512.png',
+                    sizes: '512x512',
+                    type: 'image/png',
+                    purpose: 'maskable',
+                  },
+                ],
+              },
+              workbox: {
+                maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
+                globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,woff,woff2}'],
+                navigateFallback: null,
+                runtimeCaching: [],
+              },
+              devOptions: {
+                enabled: false,
+                type: 'classic',
+              },
+            }),
+          ]
+        : [
             {
-              src: '/pwa-192x192.png',
-              sizes: '192x192',
-              type: 'image/png',
-              purpose: 'any',
+              name: 'virtual-pwa-register-dev-stub',
+              resolveId(id: string) {
+                if (id === 'virtual:pwa-register') {
+                  return '\0virtual:pwa-register';
+                }
+                return null;
+              },
+              load(id: string) {
+                if (id === '\0virtual:pwa-register') {
+                  return 'export function registerSW() { return () => Promise.resolve(); }';
+                }
+                return null;
+              },
             },
-            {
-              src: '/pwa-512x512.png',
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'any',
-            },
-            {
-              src: '/pwa-maskable-512x512.png',
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'maskable',
-            },
-          ],
-        },
-        workbox: {
-          maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,woff,woff2}'],
-          navigateFallback: null,
-          runtimeCaching: [],
-        },
-        devOptions: {
-          enabled: false,
-          type: 'classic',
-        },
-      }),
+          ]),
     ],
     resolve: {
       alias: {

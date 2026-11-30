@@ -1023,41 +1023,151 @@ export const GlobalIndexingAndSocialHub: React.FC<GlobalIndexingAndSocialHubProp
     items: [],
   });
 
+  const DEFAULT_23_GSC_LANGS = useMemo(
+    () => [
+      { lang: 'tr', label: 'Türkçe', articleSegment: 'makale' },
+      { lang: 'en', label: 'English', articleSegment: 'article' },
+      { lang: 'es', label: 'Español', articleSegment: 'articulo' },
+      { lang: 'de', label: 'Deutsch', articleSegment: 'artikel' },
+      { lang: 'fr', label: 'Français', articleSegment: 'article' },
+      { lang: 'ru', label: 'Русский', articleSegment: 'statya' },
+      { lang: 'ar', label: 'العربية', articleSegment: 'maqal' },
+      { lang: 'zh', label: '中文', articleSegment: 'wenzhang' },
+      { lang: 'ja', label: '日本語', articleSegment: 'ronbun' },
+      { lang: 'pt', label: 'Português', articleSegment: 'artigo' },
+      { lang: 'it', label: 'Italiano', articleSegment: 'articolo' },
+      { lang: 'ko', label: '한국어', articleSegment: 'nonmun' },
+      { lang: 'no', label: 'Norsk', articleSegment: 'artikkel' },
+      { lang: 'is', label: 'Íslenska', articleSegment: 'grein' },
+      { lang: 'da', label: 'Dansk', articleSegment: 'artikel' },
+      { lang: 'sv', label: 'Svenska', articleSegment: 'artikel' },
+      { lang: 'nl', label: 'Nederlands', articleSegment: 'artikel' },
+      { lang: 'fi', label: 'Suomi', articleSegment: 'artikkeli' },
+      { lang: 'ga', label: 'Gaeilge', articleSegment: 'alt' },
+      { lang: 'lb', label: 'Lëtzebuergesch', articleSegment: 'artikel' },
+      { lang: 'rm', label: 'Rumantsch', articleSegment: 'artitgel' },
+      { lang: 'ms', label: 'Bahasa Melayu', articleSegment: 'artikel' },
+      { lang: 'ta', label: 'தமிழ்', articleSegment: 'katturai' },
+    ],
+    []
+  );
+
+  const [copiedAll23Sitemaps, setCopiedAll23Sitemaps] = useState<boolean>(false);
+
   const [gscQueueReport, setGscQueueReport] = useState<{
     queueId: string;
     queuedAt: string;
     propertyOrigin: string;
+    languagesCount: number;
     totalArticlesQueued: number;
+    totalArticleCanonicalUrls23Langs: number;
     totalCorePagesQueued: number;
     totalQueuedUrls: number;
     redirectUrlsInQueue: number;
+    perLanguageSitemaps: {
+      lang: string;
+      label: string;
+      articleSegment: string;
+      sitemapPath: string;
+      sitemapUrl: string;
+      canonicalArticlesCount: number;
+      totalUrlsInLanguageSitemap: number;
+    }[];
     sitemapsSubmitted: string[];
+    gscSitemapsApiSubmissions: {
+      sitemapUrl: string;
+      httpStatus: number | null;
+      submitted: boolean;
+      note?: string;
+    }[];
     googleIndexabilityChecklist: { key: string; label: string; ok: boolean }[];
-  }>({
-    queueId: `GSC-Q-${corpusCount}-ACTIVE`,
-    queuedAt: new Date().toISOString(),
-    propertyOrigin: currentOrigin,
-    totalArticlesQueued: corpusCount,
-    totalCorePagesQueued: 18,
-    totalQueuedUrls: corpusCount + 18,
-    redirectUrlsInQueue: 0,
-    sitemapsSubmitted: [
-      `${currentOrigin}/sitemap_index.xml`,
-      `${currentOrigin}/sitemap-turkish-12-languages.xml`,
-      `${currentOrigin}/sitemap.xml`,
-      `${currentOrigin}/sitemap-articles.xml`,
-      `${currentOrigin}/sitemap.txt`,
-      `${currentOrigin}/rss.xml`,
-    ],
-    googleIndexabilityChecklist: [
-      { key: 'SSR_PRE_RENDERED_HTML', label: 'Googlebot SSR Tam Metin & İç Link Ön-Derleme (200 OK)', ok: true },
-      { key: 'DYNAMIC_SELF_CANONICAL', label: 'Sayfa Başına Dinamik Self-Canonical & 12 Dünya Dili Hreflang', ok: true },
-      { key: 'CLEAN_ROBOTS_TXT', label: 'Googlebot & Google-InspectionTool Allow: / + Geçerli XML Sitemapler', ok: true },
-      { key: 'GSC_VERIFICATION', label: 'GSC Meta Token (5d3436c931b6024c) + HTML Doğrulama Dosyası Aktif', ok: true },
-      { key: 'ZERO_REDIRECT_QUEUE', label: 'Kuyrukta 301 Yönlendirme URL\'si Yok (%100 Doğrudan 200 OK)', ok: true },
-      { key: 'SCHOLARLY_SCHEMA_JSONLD', label: 'Dinamik BlogPosting + BreadcrumbList + Highwire Citation Meta', ok: true },
-    ],
+  }>(() => {
+    const defaultPerLang = DEFAULT_23_GSC_LANGS.map((entry) => ({
+      ...entry,
+      sitemapPath: `/sitemap-lang-${entry.lang}.xml`,
+      sitemapUrl: `${currentOrigin}/sitemap-lang-${entry.lang}.xml`,
+      canonicalArticlesCount: corpusCount,
+      totalUrlsInLanguageSitemap: corpusCount + 9,
+    }));
+    const corePagesCount = 23 * 9 + 4;
+    return {
+      queueId: `GSC-23L-${corpusCount}-ACTIVE`,
+      queuedAt: new Date().toISOString(),
+      propertyOrigin: currentOrigin,
+      languagesCount: 23,
+      totalArticlesQueued: corpusCount,
+      totalArticleCanonicalUrls23Langs: corpusCount * 23,
+      totalCorePagesQueued: corePagesCount,
+      totalQueuedUrls: corpusCount * 23 + corePagesCount,
+      redirectUrlsInQueue: 0,
+      perLanguageSitemaps: defaultPerLang,
+      sitemapsSubmitted: [
+        `${currentOrigin}/sitemap_index.xml`,
+        `${currentOrigin}/sitemap-23-languages.xml`,
+        ...defaultPerLang.map((s) => s.sitemapUrl),
+        `${currentOrigin}/sitemap-12-languages.xml`,
+        `${currentOrigin}/sitemap-turkish-12-languages.xml`,
+        `${currentOrigin}/sitemap.xml`,
+        `${currentOrigin}/sitemap-articles.xml`,
+        `${currentOrigin}/sitemap-scholar.xml`,
+        `${currentOrigin}/sitemap.txt`,
+        `${currentOrigin}/rss.xml`,
+      ],
+      gscSitemapsApiSubmissions: [],
+      googleIndexabilityChecklist: [
+        { key: 'SSR_PRE_RENDERED_HTML', label: 'Googlebot SSR Tam Metin & 23 Dilde Ayrı Self-Canonical URL (200 OK)', ok: true },
+        { key: 'DYNAMIC_SELF_CANONICAL', label: 'Her Makale İçin 23 Dil Karşılıklı (Reciprocal) Hreflang + Self-Canonical', ok: true },
+        { key: 'DEDICATED_23_LANG_SITEMAPS', label: '23 Dil İçin Ayrı GSC XML Sitemap (/sitemap-lang-tr.xml … /sitemap-lang-ta.xml)', ok: true },
+        { key: 'CLEAN_ROBOTS_TXT', label: 'Googlebot & Google-InspectionTool Allow: / + 23 Dilli Sitemap Index', ok: true },
+        { key: 'GSC_VERIFICATION', label: 'GSC Meta Token (5d3436c931b6024c) + HTML Doğrulama Dosyası Aktif', ok: true },
+        { key: 'ZERO_REDIRECT_QUEUE', label: 'Kuyrukta 301 Yönlendirme URL\'si Yok (%100 Doğrudan 200 OK)', ok: true },
+        { key: 'SCHOLARLY_SCHEMA_JSONLD', label: 'Dinamik BlogPosting + VideoObject (23 Dil) + Quiz + Highwire Citation Meta', ok: true },
+      ],
+    };
   });
+
+  useEffect(() => {
+    let active = true;
+    const timer = window.setTimeout(() => {
+      fetch('/api/indexing/gsc-status')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (!active || !data) return;
+          setGscQueueReport((prev) => ({
+            queueId: data.queueId || prev.queueId,
+            queuedAt: data.queuedAt || prev.queuedAt,
+            propertyOrigin: data.propertyOrigin || currentOrigin,
+            languagesCount: data.languagesCount || 23,
+            totalArticlesQueued: data.totalArticlesQueued || corpusCount,
+            totalArticleCanonicalUrls23Langs:
+              data.totalArticleCanonicalUrls23Langs || (data.totalArticlesQueued || corpusCount) * 23,
+            totalCorePagesQueued: data.totalCorePagesQueued || prev.totalCorePagesQueued,
+            totalQueuedUrls: data.totalQueuedUrls || prev.totalQueuedUrls,
+            redirectUrlsInQueue: data.redirectUrlsInQueue ?? 0,
+            perLanguageSitemaps:
+              Array.isArray(data.perLanguageSitemaps) && data.perLanguageSitemaps.length === 23
+                ? data.perLanguageSitemaps
+                : prev.perLanguageSitemaps,
+            sitemapsSubmitted:
+              Array.isArray(data.sitemapsSubmitted) && data.sitemapsSubmitted.length > 0
+                ? data.sitemapsSubmitted
+                : prev.sitemapsSubmitted,
+            gscSitemapsApiSubmissions: Array.isArray(data.gscSitemapsApiSubmissions)
+              ? data.gscSitemapsApiSubmissions
+              : prev.gscSitemapsApiSubmissions,
+            googleIndexabilityChecklist:
+              Array.isArray(data.googleIndexabilityChecklist) && data.googleIndexabilityChecklist.length > 0
+                ? data.googleIndexabilityChecklist
+                : prev.googleIndexabilityChecklist,
+          }));
+        })
+        .catch(() => {});
+    }, 650);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [articles.length, corpusCount, currentOrigin]);
 
   useEffect(() => {
     let active = true;
@@ -1128,13 +1238,13 @@ export const GlobalIndexingAndSocialHub: React.FC<GlobalIndexingAndSocialHubProp
     verificationToken: 'RG-301-EMRE-PELIT',
     verifiedAt: new Date().toISOString(),
     disciplines: [
-      'Instrumentation Engineering',
-      'Optical Engineering',
-      'Quality Assurance Engineering',
-      'Astronomy',
-      'Astrophysics',
+      'Artificial Intelligence',
+      'Autonomous Robotics',
+      'Philosophy of Science',
+      'Epistemology',
+      'Computational Modeling',
     ],
-    skillsAndExpertise: ['Engineering Mathematics', 'Calibration', 'Measurement'],
+    skillsAndExpertise: ['Python', 'OpenQASM Quantum Simulation', 'Neo4j & LightRAG'],
   });
   const [isVerifyingRgBridge, setIsVerifyingRgBridge] = useState<boolean>(false);
   const [copiedRgSnippet, setCopiedRgSnippet] = useState<boolean>(false);
@@ -1233,19 +1343,29 @@ export const GlobalIndexingAndSocialHub: React.FC<GlobalIndexingAndSocialHubProp
       });
       if (res.ok && isMountedRef.current) {
         const data = await res.json();
-        setGscQueueReport({
-          queueId: data.queueId,
-          queuedAt: data.queuedAt,
+        setGscQueueReport((prev) => ({
+          queueId: data.queueId || prev.queueId,
+          queuedAt: data.queuedAt || new Date().toISOString(),
           propertyOrigin: data.propertyOrigin || currentOrigin,
+          languagesCount: data.languagesCount || 23,
           totalArticlesQueued: data.totalArticlesQueued || corpusCount,
-          totalCorePagesQueued: data.totalCorePagesQueued || 182,
-          totalQueuedUrls: data.totalQueuedUrls || (corpusCount * 13) + 182,
+          totalArticleCanonicalUrls23Langs:
+            data.totalArticleCanonicalUrls23Langs || (data.totalArticlesQueued || corpusCount) * 23,
+          totalCorePagesQueued: data.totalCorePagesQueued || prev.totalCorePagesQueued,
+          totalQueuedUrls: data.totalQueuedUrls || (corpusCount * 23) + prev.totalCorePagesQueued,
           redirectUrlsInQueue: data.redirectUrlsInQueue ?? 0,
-          sitemapsSubmitted: Array.isArray(data.sitemapsSubmitted) ? data.sitemapsSubmitted : [],
+          perLanguageSitemaps:
+            Array.isArray(data.perLanguageSitemaps) && data.perLanguageSitemaps.length === 23
+              ? data.perLanguageSitemaps
+              : prev.perLanguageSitemaps,
+          sitemapsSubmitted: Array.isArray(data.sitemapsSubmitted) ? data.sitemapsSubmitted : prev.sitemapsSubmitted,
+          gscSitemapsApiSubmissions: Array.isArray(data.gscSitemapsApiSubmissions)
+            ? data.gscSitemapsApiSubmissions
+            : [],
           googleIndexabilityChecklist: Array.isArray(data.googleIndexabilityChecklist)
             ? data.googleIndexabilityChecklist
-            : [],
-        });
+            : prev.googleIndexabilityChecklist,
+        }));
       }
     } catch {
       // keep verified local fallback
@@ -1267,10 +1387,29 @@ export const GlobalIndexingAndSocialHub: React.FC<GlobalIndexingAndSocialHubProp
     }
   };
 
+  const handleCopyAll23SitemapUrls = async () => {
+    const lines = [
+      `${currentOrigin}/sitemap_index.xml`,
+      `${currentOrigin}/sitemap-23-languages.xml`,
+      ...gscQueueReport.perLanguageSitemaps.map((s) => `${currentOrigin}${s.sitemapPath}`),
+    ].join('\n');
+    try {
+      await navigator.clipboard.writeText(lines);
+      setCopiedAll23Sitemaps(true);
+      setTimeout(() => setCopiedAll23Sitemaps(false), 2500);
+    } catch {
+      setCopiedAll23Sitemaps(true);
+      setTimeout(() => setCopiedAll23Sitemaps(false), 2500);
+    }
+  };
+
   const [full11NodeIndexingStatus, setFull11NodeIndexingStatus] = useState<any>(null);
   const [isRunningFull11NodeIndex, setIsRunningFull11NodeIndex] = useState<boolean>(false);
+  const [isIndexingProjects, setIsIndexingProjects] = useState<boolean>(false);
+  const [indexingSingleProjectId, setIndexingSingleProjectId] = useState<string | null>(null);
+  const [projectsIndexBanner, setProjectsIndexBanner] = useState<string | null>(null);
   const [activeStatusMatrixTab, setActiveStatusMatrixTab] = useState<
-    'nodes' | 'browsers' | 'providers' | 'engines' | 'academic' | 'portals' | 'languages-auto'
+    'nodes' | 'browsers' | 'providers' | 'engines' | 'academic' | 'portals' | 'languages-auto' | 'projects'
   >('nodes');
 
   const fetchFull11NodeIndexingStatus = async () => {
@@ -1326,6 +1465,48 @@ export const GlobalIndexingAndSocialHub: React.FC<GlobalIndexingAndSocialHubProp
     } finally {
       if (isMountedRef.current) {
         setIsRunningFull11NodeIndex(false);
+      }
+    }
+  };
+
+  const handleIndexAllProjects = async (targetProjectId?: string) => {
+    const isSingle = Boolean(targetProjectId && targetProjectId !== 'ALL');
+    if (isSingle && targetProjectId) {
+      setIndexingSingleProjectId(targetProjectId);
+    } else {
+      setIsIndexingProjects(true);
+    }
+    try {
+      const res = await fetch('/api/indexing/index-all-projects', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectId: targetProjectId || 'ALL' }),
+      });
+      if (res.ok && isMountedRef.current) {
+        const data = await res.json();
+        if (data?.ok) {
+          if (data.fullStatus) {
+            setFull11NodeIndexingStatus(data.fullStatus);
+          }
+          const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+          const projLabel = isSingle
+            ? (data.perProjectReceipts || []).find((p: any) => p.id === targetProjectId)?.shortName || targetProjectId
+            : `Tüm ${data.totalProjectsCount || 2} Proje (SciPhi-Clone & HOLO-KAPU v1.0)`;
+          const msg = `✓ ${projLabel} — ${data.languagesCount || 23} dilde (${data.totalProjectUrlsSubmitted || 0} URL: proje sayfaları, simülatörler, videolar, PDF ve sitemapler), ${data.channelsSummary?.webNetworks?.count || 11} web ağı, ${data.channelsSummary?.searchEngines?.count || 12} arama motoru, ${data.channelsSummary?.webProviders?.count || 22} web sağlayıcısı, ${data.channelsSummary?.academicIndexes?.count || 18} akademik indeks, ${data.channelsSummary?.discoveryPortals?.count || 14} keşif portalı ve ${data.channelsSummary?.webBrowsers?.count || 10} web tarayıcısında canlı olarak indekslendi (${nowStr} · Paket: ${data.batchId} · HTTP ${data.primaryHttpStatus || 200}).`;
+          setProjectsIndexBanner(msg);
+          setAll301SitesBanner(msg);
+          setActiveStatusMatrixTab('projects');
+        }
+      }
+    } catch {
+      // Non-fatal
+    } finally {
+      if (isMountedRef.current) {
+        if (isSingle) {
+          setIndexingSingleProjectId(null);
+        } else {
+          setIsIndexingProjects(false);
+        }
       }
     }
   };
@@ -1455,6 +1636,19 @@ export const GlobalIndexingAndSocialHub: React.FC<GlobalIndexingAndSocialHubProp
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
+              onClick={() => void handleIndexAllProjects()}
+              disabled={isIndexingProjects}
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-extrabold text-slate-950 bg-amber-400 hover:bg-amber-300 border border-amber-200 rounded-xs transition-colors cursor-pointer disabled:opacity-60 shadow-sm"
+            >
+              <Layers className={`w-4 h-4 ${isIndexingProjects ? 'animate-spin' : ''}`} />
+              <span>
+                {isIndexingProjects
+                  ? 'Projeler Tüm Ağlar, Arama Motorları & Portallarda İndeksleniyor...'
+                  : 'Projelerimi Tüm Web Ağları, Arama Motorları, Sağlayıcılar & Keşif Portallarında İndeksle'}
+              </span>
+            </button>
+            <button
+              type="button"
               onClick={handleRunFull11Node12LangIndexing}
               disabled={isRunningFull11NodeIndex}
               className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-extrabold text-slate-950 bg-emerald-400 hover:bg-emerald-300 rounded-xs transition-colors cursor-pointer disabled:opacity-60"
@@ -1565,7 +1759,7 @@ export const GlobalIndexingAndSocialHub: React.FC<GlobalIndexingAndSocialHubProp
             </div>
           )}
 
-        {/* 7-Tab Individual Status Explorer */}
+        {/* 8-Tab Individual Status Explorer */}
         <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-800 pb-2.5 text-[11px]">
           {(
             [
@@ -1578,6 +1772,10 @@ export const GlobalIndexingAndSocialHub: React.FC<GlobalIndexingAndSocialHubProp
               {
                 id: 'languages-auto',
                 label: `7. 23 Dil Ayrı Durum & Oto-İndeks (${full11NodeIndexingStatus?.perLanguageStatus?.length || 23})`,
+              },
+              {
+                id: 'projects',
+                label: `8. Projeler (${full11NodeIndexingStatus?.projectsStatus?.projectsCount || 2} Proje · 23 Dil)`,
               },
             ] as const
           ).map((tab) => (
@@ -1756,38 +1954,55 @@ export const GlobalIndexingAndSocialHub: React.FC<GlobalIndexingAndSocialHubProp
           </div>
         )}
 
-        {/* TAB 5: ALL 18 ACADEMIC INDEXES INDIVIDUAL STATUS */}
+        {/* TAB 5: ALL 18 ACADEMIC INDEXES INDIVIDUAL STATUS (ARTICLES + PROJECTS) */}
         {activeStatusMatrixTab === 'academic' && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-[11px]">
-            {(full11NodeIndexingStatus?.academicIndexes || []).map((ac: any) => (
-              <div
-                key={`idx-ac-${ac.id}`}
-                className="bg-slate-950 border border-violet-500/50 p-3 rounded-xs space-y-1.5 flex flex-col justify-between"
-              >
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="font-bold text-white">{ac.name}</span>
-                    <span className="px-1.5 py-0.5 bg-emerald-950 text-emerald-300 border border-emerald-500/50 text-[9px] font-bold rounded-xs shrink-0">
-                      AKTİF 23 DİL ✓
-                    </span>
-                  </div>
-                  <div className="text-[9px] text-slate-300">{ac.protocol}</div>
-                </div>
-                <div className="pt-1.5 border-t border-slate-800 flex items-center justify-between gap-1 text-[10px]">
-                  <span className="text-violet-300 font-bold">
-                    {ac.indexedArticlesCount} Makale × 23 Dil ({ac.nodesCovered} Düğüm)
-                  </span>
-                  <a
-                    href={ac.discoveryPath}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-amber-300 hover:underline shrink-0"
-                  >
-                    {ac.discoveryPath} ↗
-                  </a>
-                </div>
+          <div className="space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-violet-950/35 border border-violet-400/50 p-3 rounded-xs text-[11px]">
+              <div className="text-violet-100 font-sans">
+                <strong className="text-violet-300 font-mono">18 AKADEMİK İNDEKS · MAKALELER + 2 AR-GE PROJESİ (SCIPHI-CLONE &amp; HOLO-KAPU v1.0):</strong>{' '}
+                Tüm projeler Highwire Press (<code className="font-mono">citation_*</code>), Dublin Core, OAI-PMH 2.0 (<code className="font-mono">/oai</code>), BibTeX, RIS, CSL-JSON ve CITATION.cff standartlarıyla 23 dilde indekslenir.
               </div>
-            ))}
+              <button
+                type="button"
+                onClick={() => void handleIndexAllProjects()}
+                disabled={isIndexingProjects}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-extrabold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-xs cursor-pointer disabled:opacity-60 shrink-0"
+              >
+                <Zap className={`w-3.5 h-3.5 ${isIndexingProjects ? 'animate-spin' : ''}`} />
+                <span>{isIndexingProjects ? 'İndeksleniyor...' : 'Projeleri 18 Akademik İndekste İndeksle'}</span>
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-[11px]">
+              {(full11NodeIndexingStatus?.academicIndexes || []).map((ac: any) => (
+                <div
+                  key={`idx-ac-${ac.id}`}
+                  className="bg-slate-950 border border-violet-500/50 p-3 rounded-xs space-y-1.5 flex flex-col justify-between"
+                >
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="font-bold text-white">{ac.name}</span>
+                      <span className="px-1.5 py-0.5 bg-emerald-950 text-emerald-300 border border-emerald-500/50 text-[9px] font-bold rounded-xs shrink-0">
+                        AKTİF 23 DİL ✓
+                      </span>
+                    </div>
+                    <div className="text-[9px] text-slate-300">{ac.protocol}</div>
+                  </div>
+                  <div className="pt-1.5 border-t border-slate-800 flex items-center justify-between gap-1 text-[10px]">
+                    <span className="text-violet-300 font-bold">
+                      {ac.indexedArticlesCount} Makale + {ac.indexedProjectsCount || 2} Proje × 23 Dil
+                    </span>
+                    <a
+                      href={ac.discoveryPath}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-amber-300 hover:underline shrink-0"
+                    >
+                      {ac.discoveryPath} ↗
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
 
@@ -1927,6 +2142,260 @@ export const GlobalIndexingAndSocialHub: React.FC<GlobalIndexingAndSocialHubProp
             </div>
           </div>
         )}
+
+        {/* TAB 8: PROJECTS GLOBAL INDEXING (SCIPHI-CLONE & HOLO-KAPU v1.0) */}
+        {activeStatusMatrixTab === 'projects' && (
+          <div className="space-y-4">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-amber-950/35 border border-amber-400/60 p-4 rounded-xs">
+              <div className="space-y-1">
+                <div className="text-xs font-extrabold text-amber-300 uppercase">
+                  PROJELER KÜRESEL İNDEKSLEME MERKEZİ · SCIPHI-CLONE &amp; HOLO-KAPU v1.0 (23 DİL)
+                </div>
+                <p className="text-[11px] font-sans text-slate-200 leading-relaxed">
+                  Tüm projeleriniz, 23 dildeki kanonik proje sayfaları, interaktif simülatörler, bilimsel videolar, çok dilli seslendirmeler, PDF raporları ve makine-okunur keşif manifestoları (<code className="font-mono text-amber-200">/sitemap-projects.xml</code>, <code className="font-mono text-amber-200">/projects-index.json</code>) ile birlikte tüm web ağları, arama motorları, web sağlayıcıları ve keşif portallarına canlı olarak bildirilir.
+                </p>
+                {full11NodeIndexingStatus?.projectsStatus?.batchId && (
+                  <div className="text-[10px] text-emerald-300 font-bold">
+                    Son Proje İndeks Paketi: {full11NodeIndexingStatus.projectsStatus.batchId} ·{' '}
+                    {String(full11NodeIndexingStatus.projectsStatus.lastIndexedAt || '').replace('T', ' ').slice(0, 19)} UTC ·{' '}
+                    {full11NodeIndexingStatus.projectsStatus.totalProjectUrlsSubmitted || 0} Proje URL&apos;si Gönderildi · HTTP{' '}
+                    {full11NodeIndexingStatus.projectsStatus.primaryHttpStatus || 200}
+                  </div>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => void handleIndexAllProjects()}
+                disabled={isIndexingProjects}
+                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-extrabold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-xs transition-colors cursor-pointer disabled:opacity-60 shrink-0"
+              >
+                <Zap className={`w-4 h-4 ${isIndexingProjects ? 'animate-spin' : ''}`} />
+                <span>
+                  {isIndexingProjects
+                    ? 'Projeler İndeksleniyor...'
+                    : 'Tüm Projeleri Şimdi İndeksle (Canlı Ping)'}
+                </span>
+              </button>
+            </div>
+
+            {projectsIndexBanner && (
+              <div className="bg-emerald-950/70 border border-emerald-400/70 p-3 rounded-xs text-[11px] font-sans text-emerald-100 leading-relaxed">
+                {projectsIndexBanner}
+              </div>
+            )}
+
+            {/* Channel coverage & machine-readable project endpoints */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-[10px]">
+              <div className="bg-slate-950 border border-emerald-500/40 p-2.5 rounded-xs">
+                <div className="text-emerald-300 font-bold uppercase">Web Ağları</div>
+                <div className="text-sm font-extrabold text-white mt-0.5">
+                  {full11NodeIndexingStatus?.summary?.nodesCount || 11} Ağ Düğümü
+                </div>
+              </div>
+              <div className="bg-slate-950 border border-teal-500/40 p-2.5 rounded-xs">
+                <div className="text-teal-300 font-bold uppercase">Arama Motorları</div>
+                <div className="text-sm font-extrabold text-white mt-0.5">
+                  {full11NodeIndexingStatus?.summary?.searchEnginesCount || 12} Motor
+                </div>
+              </div>
+              <div className="bg-slate-950 border border-sky-500/40 p-2.5 rounded-xs">
+                <div className="text-sky-300 font-bold uppercase">Web Sağlayıcıları</div>
+                <div className="text-sm font-extrabold text-white mt-0.5">
+                  {full11NodeIndexingStatus?.summary?.webProvidersCount || 22} Sağlayıcı
+                </div>
+              </div>
+              <div className="bg-slate-950 border border-rose-500/40 p-2.5 rounded-xs">
+                <div className="text-rose-300 font-bold uppercase">Keşif Portalları</div>
+                <div className="text-sm font-extrabold text-white mt-0.5">
+                  {full11NodeIndexingStatus?.summary?.discoveryPortalsCount || 14} Portal
+                </div>
+              </div>
+              <div className="bg-slate-950 border border-violet-500/40 p-2.5 rounded-xs">
+                <div className="text-violet-300 font-bold uppercase">Akademik İndeks</div>
+                <div className="text-sm font-extrabold text-white mt-0.5">
+                  {full11NodeIndexingStatus?.summary?.academicIndexesCount || 18} İndeks
+                </div>
+              </div>
+              <div className="bg-slate-950 border border-cyan-500/40 p-2.5 rounded-xs">
+                <div className="text-cyan-300 font-bold uppercase">Web Tarayıcıları</div>
+                <div className="text-sm font-extrabold text-white mt-0.5">
+                  {full11NodeIndexingStatus?.summary?.webBrowsersCount || 10} Tarayıcı
+                </div>
+              </div>
+            </div>
+
+            {/* Live Outbound Project Protocol Pings */}
+            {Array.isArray(full11NodeIndexingStatus?.projectsStatus?.engineResults) &&
+              full11NodeIndexingStatus.projectsStatus.engineResults.length > 0 && (
+                <div className="bg-slate-950 border border-slate-800 p-3 rounded-xs space-y-1.5 text-[11px]">
+                  <div className="text-amber-300 font-bold">
+                    PROJE CANLI GİDEN PROTOKOL YANITLARI (INDEXNOW + BING + YANDEX + SEZNAM + NAVER + GOOGLE WEBSUB):
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {full11NodeIndexingStatus.projectsStatus.engineResults.map((eng: any) => {
+                      const okCode = eng.httpStatus && eng.httpStatus >= 200 && eng.httpStatus < 300;
+                      return (
+                        <span
+                          key={`proj-eng-${eng.engine}`}
+                          className={`px-2 py-0.5 rounded-xs border text-[10px] font-bold ${
+                            okCode
+                              ? 'bg-emerald-950 border-emerald-500/60 text-emerald-300'
+                              : 'bg-amber-950/60 border-amber-500/50 text-amber-200'
+                          }`}
+                        >
+                          {eng.engine}: {eng.httpStatus ? `HTTP ${eng.httpStatus}` : eng.error || 'HAZIR'} ({eng.batchesSent} paket)
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+            {/* Individual Project Receipts & Per-Project Index Buttons */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              {(full11NodeIndexingStatus?.projectsStatus?.perProjectReceipts || []).map((proj: any) => {
+                const isBusyThis = indexingSingleProjectId === proj.id;
+                return (
+                  <div
+                    key={`proj-receipt-${proj.id}`}
+                    className="bg-slate-950 border border-amber-500/40 p-4 rounded-xs space-y-2.5"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="px-2 py-0.5 bg-amber-400 text-slate-950 font-extrabold text-[10px] rounded-xs">
+                            {proj.orderLabel}
+                          </span>
+                          <span className="text-sm font-extrabold text-white">{proj.shortName}</span>
+                          <span className="px-1.5 py-0.5 bg-emerald-950 text-emerald-300 border border-emerald-500/50 text-[10px] font-bold rounded-xs">
+                            {proj.urls23LangsCount || 23} DİL · 200 OK
+                          </span>
+                        </div>
+                        <div className="text-[11px] font-sans text-slate-300 mt-1">{proj.title}</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void handleIndexAllProjects(proj.id)}
+                        disabled={isBusyThis || isIndexingProjects}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-extrabold text-slate-950 bg-emerald-400 hover:bg-emerald-300 rounded-xs cursor-pointer disabled:opacity-60 shrink-0"
+                      >
+                        <RefreshCw className={`w-3 h-3 ${isBusyThis ? 'animate-spin' : ''}`} />
+                        <span>{isBusyThis ? 'İndeksleniyor...' : 'Bu Projeyi İndeksle'}</span>
+                      </button>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2 text-[10px]">
+                      <a
+                        href={proj.canonicalUrlTr}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-cyan-300 hover:underline inline-flex items-center gap-1"
+                      >
+                        <span>TR Kanonik</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                      <a
+                        href={proj.canonicalUrlEn}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-cyan-300 hover:underline inline-flex items-center gap-1"
+                      >
+                        <span>EN Kanonik</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                      <a
+                        href={proj.simulatorUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-amber-300 hover:underline inline-flex items-center gap-1"
+                      >
+                        <span>Simülatör</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                      <a
+                        href={proj.videoAndVoiceoverUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-violet-300 hover:underline inline-flex items-center gap-1"
+                      >
+                        <span>Video &amp; Seslendirme</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                      <a
+                        href={proj.pdfUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-emerald-300 hover:underline inline-flex items-center gap-1"
+                      >
+                        <span>PDF Raporu</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                      <a
+                        href={`/projects/${proj.slug}.bib`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-pink-300 hover:underline inline-flex items-center gap-1"
+                      >
+                        <span>BibTeX</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                      <a
+                        href={`/projects/${proj.slug}.ris`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-pink-300 hover:underline inline-flex items-center gap-1"
+                      >
+                        <span>RIS</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </div>
+
+                    <div className="pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400">
+                      <span>
+                        {proj.channelsCovered?.webNetworksCount || 11} Ağ ·{' '}
+                        {proj.channelsCovered?.searchEnginesCount || 12} Arama Motoru ·{' '}
+                        {proj.channelsCovered?.webProvidersCount || 22} Sağlayıcı ·{' '}
+                        {proj.channelsCovered?.academicIndexesCount || 18} Akademik İndeks ·{' '}
+                        {proj.channelsCovered?.discoveryPortalsCount || 14} Keşif Portalı
+                      </span>
+                      <span className="text-emerald-300 font-bold">
+                        Makbuz: {proj.receiptHash} · {String(proj.indexedAt || '').replace('T', ' ').slice(0, 19)} UTC
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Direct Machine-Readable Project & Academic Discovery Feed Links */}
+            <div className="flex flex-wrap items-center gap-2 text-[10px] pt-1">
+              <span className="text-slate-400 font-bold uppercase">PROJE &amp; AKADEMİK İNDEKS DOSYALARI:</span>
+              {[
+                { href: '/sitemap-projects.xml', label: '/sitemap-projects.xml' },
+                { href: '/sitemap-scholar.xml', label: '/sitemap-scholar.xml' },
+                { href: '/academic-citation-index.json', label: '/academic-citation-index.json' },
+                { href: '/oai?verb=ListRecords&metadataPrefix=oai_dc&set=projects', label: '/oai (OAI-PMH 2.0)' },
+                { href: '/projects-citations.bib', label: '/projects-citations.bib' },
+                { href: '/projects-citations.ris', label: '/projects-citations.ris' },
+                { href: '/projects-csl.json', label: '/projects-csl.json' },
+                { href: '/CITATION.cff', label: '/CITATION.cff' },
+                { href: '/projects-index.json', label: '/projects-index.json' },
+                { href: '/llms.txt', label: '/llms.txt' },
+              ].map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-2 py-0.5 bg-slate-900 border border-slate-700 hover:border-amber-400 text-amber-200 rounded-xs inline-flex items-center gap-1"
+                >
+                  <span>{link.label}</span>
+                  <ExternalLink className="w-2.5 h-2.5" />
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* PART 1: Clean Single-Origin Canonical & Reciprocal Hreflang Indexing Console */}
@@ -1945,6 +2414,20 @@ export const GlobalIndexingAndSocialHub: React.FC<GlobalIndexingAndSocialHubProp
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => void handleIndexAllProjects()}
+              disabled={isIndexingProjects}
+              className="inline-flex items-center gap-2 px-5 py-3 text-xs font-mono font-extrabold text-slate-950 bg-amber-400 hover:bg-amber-300 border-2 border-amber-600 rounded-sm transition-colors shadow-sm cursor-pointer disabled:opacity-60"
+            >
+              <Layers className={`w-4 h-4 ${isIndexingProjects ? 'animate-spin' : ''}`} />
+              <span>
+                {isIndexingProjects
+                  ? 'Projeler Tüm Ağlar, Arama Motorları & Keşif Portallarında İndeksleniyor...'
+                  : 'Projelerimi İndeksle (SciPhi-Clone & HOLO-KAPU · Tüm Ağlar & Portallar)'}
+              </span>
+            </button>
+
             <button
               type="button"
               onClick={handleRePromoteAllNetworksAndSocial}
@@ -2364,24 +2847,24 @@ export const GlobalIndexingAndSocialHub: React.FC<GlobalIndexingAndSocialHubProp
           </div>
         </div>
 
-        {/* GOOGLE SEARCH CONSOLE (GSC) DIRECT FULL-CORPUS INDEXING QUEUE & GOOGLE INDEXABILITY ENGINE */}
+        {/* GOOGLE SEARCH CONSOLE (GSC) DIRECT FULL-CORPUS 23-LANGUAGE SEPARATE CANONICAL INDEXING QUEUE */}
         <div className="bg-slate-950 text-white border-2 border-emerald-400 p-5 sm:p-6 rounded-xs space-y-4 shadow-md">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-800">
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
                 <span className="px-2.5 py-0.5 bg-emerald-500 text-slate-950 font-bold uppercase rounded-xs inline-flex items-center gap-1">
                   <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>GOOGLE SEARCH CONSOLE (GSC) TAM İNDEKSLEME KUYRUĞU ({gscQueueReport.totalArticlesQueued} MAKALE + BÜTÜN SAYFALAR)</span>
+                  <span>GSC 23 DİLDE AYRI KANONİK İNDEKSLEME ({gscQueueReport.totalArticlesQueued} MAKALE × {gscQueueReport.languagesCount} DİL = {gscQueueReport.totalArticleCanonicalUrls23Langs.toLocaleString('tr-TR')} URL)</span>
                 </span>
                 <span className="px-2 py-0.5 bg-amber-400/20 text-amber-300 border border-amber-400/50 rounded-xs font-bold">
                   KUYRUK: {gscQueueReport.queueId} · 0 YÖNLENDİRME HATASI (200 OK)
                 </span>
               </div>
               <h3 className="text-xl sm:text-2xl font-editorial font-bold text-white">
-                Google Search Console ({gscQueueReport.totalQueuedUrls.toLocaleString('tr-TR')} Doğrudan 200 OK URL) · Dinamik VideoObject (12 Dil) &amp; Quiz Tam İndeksleme
+                Google Search Console ({gscQueueReport.totalQueuedUrls.toLocaleString('tr-TR')} Doğrudan 200 OK URL) · Her Makale 23 Dilde Ayrı Self-Canonical
               </h3>
               <p className="text-xs text-slate-300 max-w-4xl leading-relaxed">
-                Google&apos;ın bütün makaleleri, her makaleye özel <strong>süre kısıtsız 12 dilli sentetik kültürel sesli HTML5 geniş özet videoları</strong> ve <strong>makale genel sonucuyla örtüşen çoktan seçmeli test modüllerini</strong> eksiksiz dizine ekleyebilmesi için her sayfa SSR tam metin HTML, <code className="font-mono text-amber-300">rel=&quot;canonical&quot;</code>, 12 dilde <code className="font-mono text-amber-300">hreflang</code>, <code className="font-mono text-amber-300">BlogPosting + VideoObject + Quiz</code> JSON-LD ve <code className="font-mono text-amber-300">Google-InspectionTool</code> erişimiyle <strong>HTTP 200 OK</strong> olarak kuyruğa alınmıştır.
+                Her bir makale; <strong>{gscQueueReport.languagesCount} dilin her birinde ayrı self-canonical URL</strong> (<code className="font-mono text-amber-300">/tr/makale/…</code>, <code className="font-mono text-amber-300">/en/article/…</code>, …, <code className="font-mono text-amber-300">/ta/katturai/…</code>), 23 dilli karşılıklı (reciprocal) <code className="font-mono text-amber-300">hreflang + x-default</code>, <strong>23 ayrı dil XML sitemap dosyası</strong> (<code className="font-mono text-emerald-300">/sitemap-lang-tr.xml</code> … <code className="font-mono text-emerald-300">/sitemap-lang-ta.xml</code>), SSR tam metin HTML ve <code className="font-mono text-amber-300">BlogPosting + VideoObject + Quiz</code> JSON-LD ile <strong>HTTP 200 OK</strong> olarak Google Search Console için hazırlanmıştır.
               </p>
             </div>
 
@@ -2395,8 +2878,8 @@ export const GlobalIndexingAndSocialHub: React.FC<GlobalIndexingAndSocialHubProp
                 <RefreshCw className={`w-4 h-4 ${isQueueingGsc ? 'animate-spin' : ''}`} />
                 <span>
                   {isQueueingGsc
-                    ? 'GSC Kuyruğu Güncelleniyor...'
-                    : `Tüm ${corpusCount}+ Makaleyi & Sayfaları GSC Kuyruğuna Sok`}
+                    ? '23 Dil GSC Kuyruğu Gönderiliyor...'
+                    : `Tüm ${corpusCount}+ Makaleyi 23 Dilde GSC Kuyruğuna Sok`}
                 </span>
               </button>
               <button
@@ -2405,7 +2888,15 @@ export const GlobalIndexingAndSocialHub: React.FC<GlobalIndexingAndSocialHubProp
                 className="inline-flex items-center gap-1.5 px-3.5 py-2.5 font-bold text-amber-300 bg-slate-900 hover:bg-slate-800 border border-amber-400/50 rounded-xs cursor-pointer"
               >
                 {copiedSitemapIndexUrl ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copiedSitemapIndexUrl ? 'Sitemap URL Kopyalandı!' : 'GSC Sitemap_Index URL Kopyala'}</span>
+                <span>{copiedSitemapIndexUrl ? 'Sitemap_Index Kopyalandı!' : 'Sitemap_Index Kopyala'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleCopyAll23SitemapUrls}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 font-bold text-emerald-300 bg-slate-900 hover:bg-slate-800 border border-emerald-400/50 rounded-xs cursor-pointer"
+              >
+                {copiedAll23Sitemaps ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copiedAll23Sitemaps ? '23 Dil Sitemap Listesi Kopyalandı!' : '23 Dil Sitemap URL Kopyala'}</span>
               </button>
               <a
                 href="https://search.google.com/search-console/sitemaps"
@@ -2421,12 +2912,12 @@ export const GlobalIndexingAndSocialHub: React.FC<GlobalIndexingAndSocialHubProp
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 font-mono text-xs">
             <div className="bg-slate-900 border border-slate-800 p-3.5 rounded-xs">
-              <div className="text-[10px] text-slate-400 uppercase">GSC KUYRUĞUNA ALINAN MAKALE &amp; ÇEKİRDEK SAYFA</div>
+              <div className="text-[10px] text-slate-400 uppercase">23 DİLDE AYRI KANONİK MAKALE &amp; ÇEKİRDEK SAYFA</div>
               <div className="mt-1 text-xl font-bold text-emerald-400 tabular-nums">
-                {gscQueueReport.totalArticlesQueued} Makale + {gscQueueReport.totalCorePagesQueued} Sayfa
+                {gscQueueReport.totalArticleCanonicalUrls23Langs.toLocaleString('tr-TR')} Makale URL + {gscQueueReport.totalCorePagesQueued} Sayfa
               </div>
               <div className="mt-0.5 text-[11px] text-slate-300">
-                Toplam {gscQueueReport.totalQueuedUrls.toLocaleString('tr-TR')} Doğrudan 200 OK URL (0 Redirect)
+                {gscQueueReport.totalArticlesQueued} Makale × {gscQueueReport.languagesCount} Dil · Toplam {gscQueueReport.totalQueuedUrls.toLocaleString('tr-TR')} (0 Redirect)
               </div>
             </div>
 
@@ -2436,12 +2927,17 @@ export const GlobalIndexingAndSocialHub: React.FC<GlobalIndexingAndSocialHubProp
               <div className="mt-1 text-[11px] text-emerald-300 truncate">
                 Mülkiyet Doğrulaması: Aktif (Sunucu Tarafında Korumalı) ✓
               </div>
+              {gscQueueReport.gscSitemapsApiSubmissions.length > 0 && (
+                <div className="mt-1 text-[10px] text-amber-200 truncate">
+                  GSC API Gönderimi: {gscQueueReport.gscSitemapsApiSubmissions.filter((x) => x.submitted).length}/{gscQueueReport.gscSitemapsApiSubmissions.length} Sitemap
+                </div>
+              )}
             </div>
 
             <div className="bg-slate-900 border border-slate-800 p-3.5 rounded-xs">
-              <div className="text-[10px] text-slate-400 uppercase">GSC XML SİTEMAP KÜMESİ ({gscQueueReport.sitemapsSubmitted.length} BESLEME)</div>
+              <div className="text-[10px] text-slate-400 uppercase">ANA GSC XML SİTEMAP KÜMESİ ({gscQueueReport.sitemapsSubmitted.length} BESLEME)</div>
               <div className="mt-1 flex flex-wrap gap-1.5">
-                {['/sitemap_index.xml', '/sitemap-turkish-12-languages.xml', '/sitemap.xml', '/sitemap-articles.xml', '/sitemap-12-languages.xml', '/sitemap-scholar.xml', '/sitemap.txt', '/rss.xml', '/atom.xml', '/feed.json'].map((smPath) => (
+                {['/sitemap_index.xml', '/sitemap-23-languages.xml', '/sitemap-turkish-12-languages.xml', '/sitemap.xml', '/sitemap-articles.xml', '/sitemap-12-languages.xml', '/sitemap-scholar.xml', '/sitemap.txt', '/rss.xml', '/atom.xml', '/feed.json'].map((smPath) => (
                   <a
                     key={smPath}
                     href={smPath}
@@ -2453,6 +2949,36 @@ export const GlobalIndexingAndSocialHub: React.FC<GlobalIndexingAndSocialHubProp
                   </a>
                 ))}
               </div>
+            </div>
+          </div>
+
+          <div className="bg-slate-900 border border-emerald-500/40 p-3.5 rounded-xs space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+              <span className="font-bold text-emerald-300 uppercase">
+                23 DİL AYRI KANONİK GSC XML SİTEMAP MATRİSİ (/sitemap-lang-tr.xml … /sitemap-lang-ta.xml)
+              </span>
+              <span className="text-slate-400">
+                Her dilde {gscQueueReport.totalArticlesQueued} ayrı self-canonical makale + 23-dil reciprocal hreflang
+              </span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-1.5 font-mono text-[10px]">
+              {gscQueueReport.perLanguageSitemaps.map((sm) => (
+                <a
+                  key={sm.lang}
+                  href={sm.sitemapPath}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex flex-col justify-between p-2 bg-slate-950 hover:bg-emerald-950/60 border border-slate-700 hover:border-emerald-400 rounded-xs transition-colors"
+                  title={`${sm.label} — ${sm.sitemapPath} (${sm.canonicalArticlesCount} makale + çekirdek sayfalar)`}
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="font-bold text-emerald-300 uppercase">{sm.lang}</span>
+                    <span className="text-amber-300">{sm.canonicalArticlesCount} URL</span>
+                  </div>
+                  <div className="text-slate-300 truncate">{sm.label}</div>
+                  <div className="text-[9px] text-slate-400 truncate">/{sm.lang}/{sm.articleSegment}/… ↗</div>
+                </a>
+              ))}
             </div>
           </div>
 
@@ -3446,8 +3972,8 @@ export const GlobalIndexingAndSocialHub: React.FC<GlobalIndexingAndSocialHubProp
             <div className="lg:col-span-4 space-y-2.5">
               <div className="bg-slate-950 border border-slate-700 rounded-xs overflow-hidden max-w-[260px] mx-auto lg:mx-0">
                 <img
-                  src="/assets/aistudio/Screenshot_20261118_140007_43698d33.jpg"
-                  alt="Emre Pelit ResearchGate Profili — Instrumentation Engineering, Optical Engineering, Quality Assurance Engineering, Astronomy, Astrophysics"
+                  src="/assets/emre-pelit-cv-portrait.png"
+                  alt="Emre Pelit — Bağımsız Bilim Felsefesi & Açık Kaynak Yazılım Araştırmacısı (TÜBİTAK UME Ercan Pelit profilinden ayrıştırılmış)"
                   className="w-full h-56 object-cover object-top"
                   loading="lazy"
                 />

@@ -1,0 +1,82 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# Clean HTTP 301 redirects for retired untranslated language stubs -> canonical /en (Steps 4 & 6)
+[[redirects]]
+  from = "/fi/*"
+  to = "/en"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/da/*"
+  to = "/en"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/no/*"
+  to = "/en"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/is/*"
+  to = "/en"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/sv/*"
+  to = "/en"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/nl/*"
+  to = "/en"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/ga/*"
+  to = "/en"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/lb/*"
+  to = "/en"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/rm/*"
+  to = "/en"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/ms/*"
+  to = "/en"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/ta/*"
+  to = "/en"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Strict-Transport-Security = "max-age=63072000; includeSubDomains; preload"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

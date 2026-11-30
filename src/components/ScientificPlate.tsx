@@ -116,12 +116,12 @@ export const ScientificPlate: React.FC<ScientificPlateProps> = ({ article, langu
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
+          className="w-full h-full object-cover sciphi-plate-zoom"
           onError={() => {
             if (imgSrc !== fallbackSvgUri) {
               setImgSrc(fallbackSvgUri);
             }
           }}
-          className="w-full h-full object-cover"
         />
 
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/30 pointer-events-none" />

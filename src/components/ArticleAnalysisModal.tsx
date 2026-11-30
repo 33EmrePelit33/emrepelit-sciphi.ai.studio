@@ -45,6 +45,14 @@ import { ArticleAudioPlayer } from './ArticleAudioPlayer';
 import { ArticleExplainerVideo, VideoWatchProgressPayload } from './ArticleExplainerVideo';
 import { ArticleQuizModule } from './ArticleQuizModule';
 import { ArticleAdaptiveExamModule } from './ArticleAdaptiveExamModule';
+import { ArticleSimulation } from './ArticleSimulation';
+import { ArticleUniqueVisual } from './ArticleUniqueVisual';
+import { ArticleTopicAnimation } from './ArticleTopicAnimation';
+import { ArticleStructuredCompanion } from './ArticleStructuredCompanion';
+import { SameLevelTaxonomyArticles } from './SameLevelTaxonomyArticles';
+import { ArticlePriorityQueuePanel } from './ArticlePriorityQueuePanel';
+import type { TaxonomyTreeResult } from '../utils/recursiveTopicTaxonomy';
+import type { CorpusPriorityQueueIndex } from '../utils/articlePriorityQueue';
 import { MathFormula } from './MathFormula';
 import { CitationExportBox } from './CitationExportBox';
 
@@ -53,6 +61,9 @@ interface ArticleAnalysisModalProps {
   language: LanguageCode;
   gatewayConfig: DynamicGatewayConfig;
   totalArticlesCount?: number;
+  taxonomyTree?: TaxonomyTreeResult;
+  priorityQueueIndex?: CorpusPriorityQueueIndex;
+  onSelectArticle?: (article: Article) => void;
   onClose: () => void;
   onAudioMeasured?: (articleId: string, minutesDelta: number) => void;
   onAnalysisMeasured?: (articleId: string) => void;
@@ -186,6 +197,9 @@ export const ArticleAnalysisModal: React.FC<ArticleAnalysisModalProps> = ({
   language,
   gatewayConfig,
   totalArticlesCount = 316,
+  taxonomyTree,
+  priorityQueueIndex,
+  onSelectArticle,
   onClose,
   onAudioMeasured,
   onAnalysisMeasured,
@@ -2875,6 +2889,18 @@ export const ArticleAnalysisModal: React.FC<ArticleAnalysisModalProps> = ({
             </div>
           )}
 
+          {/* Article-Unique Topic-Aligned Animation & Scientific Visual Side-by-Side */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+            <ArticleTopicAnimation article={article} language={analysisLang} />
+            <ArticleUniqueVisual article={article} language={analysisLang} />
+          </div>
+
+          <ArticleStructuredCompanion
+            article={article}
+            language={analysisLang}
+            onQuizCompleted={(id) => onAnalysisMeasured?.(id)}
+          />
+
           <ArticleAudioPlayer
             article={article}
             language={analysisLang}
@@ -2888,6 +2914,12 @@ export const ArticleAnalysisModal: React.FC<ArticleAnalysisModalProps> = ({
             onVideoMeasured={(id) => onAnalysisMeasured?.(id)}
             onVideoWatchProgress={onVideoWatchProgress}
             articleVideoStats={articleVideoStats}
+          />
+
+          <ArticleSimulation
+            article={article}
+            language={analysisLang}
+            onSimulationMeasured={(id) => onAnalysisMeasured?.(id)}
           />
 
           <ArticleQuizModule
@@ -2919,6 +2951,33 @@ export const ArticleAnalysisModal: React.FC<ArticleAnalysisModalProps> = ({
             defaultExpanded={true}
             onQuestionAskedMeasured={onAnalysisMeasured}
           />
+
+          {/* Conceptual Comprehension Priority Queue Beneath Opened Article */}
+          {priorityQueueIndex && (
+            <ArticlePriorityQueuePanel
+              article={article}
+              language={analysisLang}
+              priorityQueueIndex={priorityQueueIndex}
+              compact={true}
+              onSelectArticle={(peerArticle) => {
+                stopAudio();
+                onSelectArticle?.(peerArticle);
+              }}
+            />
+          )}
+
+          {/* Same-Classification-Level Related Articles Beneath Opened Article */}
+          {taxonomyTree && (
+            <SameLevelTaxonomyArticles
+              article={article}
+              language={analysisLang}
+              taxonomyTree={taxonomyTree}
+              onSelectArticle={(peerArticle) => {
+                stopAudio();
+                onSelectArticle?.(peerArticle);
+              }}
+            />
+          )}
         </div>
 
         {/* Modal Footer */}

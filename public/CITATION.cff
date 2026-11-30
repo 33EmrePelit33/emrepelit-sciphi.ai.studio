@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you reference SciPhi-Clone, HOLO-KAPU v1.0, or the Sci-Phil Archive, please cite using these metadata."
+title: "Emre Pelit Sci-Phil Independent Research Archive & Engineering Projects (SciPhi-Clone & HOLO-KAPU v1.0)"
+type: dataset
+authors:
+  - family-names: "Pelit"
+    given-names: "Emre"
+    email: "emrepelit39@gmail.com"
+url: "https://emrepelit-sciphi.ai.studio/projects"
+repository-code: "https://github.com/emrepelit109"
+date-released: 2026-05-01
+keywords:
+  - "SciPhi-Clone"
+  - "HOLO-KAPU v1.0"
+  - "Quantum Computing"
+  - "Cognitive Digital Twin"
+  - "Holographic Information Transfer"
+  - "Philosophy of Science"
+references:
+  - type: report
+    title: "SciPhi-Clone: Kişilik Çekirdekli, Bilişsel Dijital İkiz ve Hibrit CPU–QPU Karar Mimarisine Sahip Modüler İnsan Benzetimi"
+    authors:
+      - family-names: "Pelit"
+        given-names: "Emre"
+    date-released: 2026-04-24
+    url: "https://emrepelit-sciphi.ai.studio/projects/sciphi-clone"
+  - type: report
+    title: "Sci-Phil Işınlanma Protokolü (HOLO-KAPU v1.0): Holografik Bilgi-Kuramsal Aktarım, Kuantum Dolanıklık ve Dijital İkiz Mimarisi"
+    authors:
+      - family-names: "Pelit"
+        given-names: "Emre"
+    date-released: 2026-05-01
+    url: "https://emrepelit-sciphi.ai.studio/projects/holo-kapu"

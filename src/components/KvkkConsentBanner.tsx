@@ -293,13 +293,13 @@ export const KvkkConsentBanner: React.FC<KvkkConsentBannerProps> = ({
 }) => {
   const [showPreferences, setShowPreferences] = useState<boolean>(false);
   const [draftAnalytics, setDraftAnalytics] = useState<boolean>(consent.analytics);
-  const [draftExternal, setDraftExternal] = useState<boolean>(
-    Boolean(consent.externalTelemetry || consent.externalFonts)
-  );
+  const [draftFonts, setDraftFonts] = useState<boolean>(Boolean(consent.externalFonts));
+  const [draftTelemetry, setDraftTelemetry] = useState<boolean>(Boolean(consent.externalTelemetry));
 
   useEffect(() => {
     setDraftAnalytics(consent.analytics);
-    setDraftExternal(Boolean(consent.externalTelemetry || consent.externalFonts));
+    setDraftFonts(Boolean(consent.externalFonts));
+    setDraftTelemetry(Boolean(consent.externalTelemetry));
   }, [consent.analytics, consent.externalTelemetry, consent.externalFonts]);
 
   useEffect(() => {
@@ -312,6 +312,7 @@ export const KvkkConsentBanner: React.FC<KvkkConsentBannerProps> = ({
   if (!isVisible) return null;
 
   const t = BANNER_COPY[language] || BANNER_COPY.en;
+  const isTr = language === 'tr';
 
   const handleAcceptAll = () => {
     onUpdateConsent({
@@ -340,11 +341,12 @@ export const KvkkConsentBanner: React.FC<KvkkConsentBannerProps> = ({
   };
 
   const handleSaveCustom = () => {
+    const anyOptionalAccepted = draftAnalytics || draftFonts || draftTelemetry;
     onUpdateConsent({
-      status: draftAnalytics || draftExternal ? 'accepted' : 'rejected',
+      status: anyOptionalAccepted ? 'accepted' : 'rejected',
       analytics: draftAnalytics,
-      externalTelemetry: draftExternal,
-      externalFonts: draftExternal,
+      externalFonts: draftFonts,
+      externalTelemetry: draftTelemetry,
       gpcHonored: false,
       updatedAt: new Date().toISOString(),
     });
@@ -358,7 +360,7 @@ export const KvkkConsentBanner: React.FC<KvkkConsentBannerProps> = ({
       role="dialog"
       aria-live="polite"
       aria-label={t.badge}
-      className="fixed bottom-0 inset-x-0 z-50 border-t-2 border-stone-900 bg-[#FBF9F5]/97 backdrop-blur-md shadow-2xl text-stone-900"
+      className="sciphi-banner-rise fixed bottom-0 inset-x-0 z-50 border-t-2 border-stone-900 bg-[#FBF9F5]/97 backdrop-blur-md shadow-2xl text-stone-900"
     >
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
@@ -390,6 +392,11 @@ export const KvkkConsentBanner: React.FC<KvkkConsentBannerProps> = ({
             <p className="text-xs sm:text-sm font-academic-body text-stone-700 leading-relaxed">
               {t.body}
             </p>
+            <p className="text-[11px] font-mono text-stone-600">
+              {isTr
+                ? '✓ Sitedeki tüm bilimsel/editöryal animasyonlar %100 yerel CSS/SVG tabanlıdır (harici CDN yok, IP aktarımı yok, hareket takibi yok; prefers-reduced-motion tam uyumlu).'
+                : '✓ All site animations are 100% self-hosted CSS/SVG (zero third-party animation CDNs, zero IP transfer, zero behavioral tracking; prefers-reduced-motion compliant).'}
+            </p>
             {consent.gpcHonored && (
               <p className="text-[11px] font-mono text-emerald-800 font-semibold">
                 ✓ {t.gpcNotice}
@@ -402,7 +409,7 @@ export const KvkkConsentBanner: React.FC<KvkkConsentBannerProps> = ({
             <button
               type="button"
               onClick={handleRejectAll}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-mono font-bold border-2 border-stone-900 bg-stone-900 text-white hover:bg-stone-800 rounded-xs cursor-pointer transition-colors"
+              className="sciphi-btn-press inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-mono font-bold border-2 border-stone-900 bg-stone-900 text-white hover:bg-stone-800 rounded-xs cursor-pointer transition-colors"
             >
               <X className="w-3.5 h-3.5" />
               <span>{t.rejectAll}</span>
@@ -410,7 +417,7 @@ export const KvkkConsentBanner: React.FC<KvkkConsentBannerProps> = ({
             <button
               type="button"
               onClick={() => setShowPreferences((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-mono font-bold border-2 border-stone-700 bg-[#F2EFE7] text-stone-900 hover:bg-stone-200 rounded-xs cursor-pointer transition-colors"
+              className="sciphi-btn-press inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-mono font-bold border-2 border-stone-700 bg-[#F2EFE7] text-stone-900 hover:bg-stone-200 rounded-xs cursor-pointer transition-colors"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>{t.managePrefs}</span>
@@ -418,7 +425,7 @@ export const KvkkConsentBanner: React.FC<KvkkConsentBannerProps> = ({
             <button
               type="button"
               onClick={handleAcceptAll}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-mono font-bold border-2 border-[#1E3A8A] bg-[#1E3A8A] text-white hover:bg-[#172554] rounded-xs cursor-pointer transition-colors"
+              className="sciphi-btn-press inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-mono font-bold border-2 border-[#1E3A8A] bg-[#1E3A8A] text-white hover:bg-[#172554] rounded-xs cursor-pointer transition-colors"
             >
               <Check className="w-3.5 h-3.5" />
               <span>{t.acceptAll}</span>
@@ -437,8 +444,8 @@ export const KvkkConsentBanner: React.FC<KvkkConsentBannerProps> = ({
         </div>
 
         {showPreferences && (
-          <div className="border border-stone-300 bg-white p-3.5 rounded-xs space-y-3">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div className="sciphi-editorial-enter border border-stone-300 bg-white p-3.5 rounded-xs space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
               <div className="border border-stone-200 bg-stone-50 p-3 rounded-xs space-y-1">
                 <div className="flex items-center justify-between gap-2 font-mono font-bold text-stone-900">
                   <span>{t.essentialTitle}</span>
@@ -464,11 +471,28 @@ export const KvkkConsentBanner: React.FC<KvkkConsentBannerProps> = ({
 
               <label className="border border-stone-300 bg-[#FBF9F5] p-3 rounded-xs space-y-1 cursor-pointer hover:border-[#1E3A8A] transition-colors">
                 <div className="flex items-center justify-between gap-2 font-mono font-bold text-stone-900">
-                  <span>{t.externalTitle}</span>
+                  <span>{isTr ? 'Harici Yazı Tipleri (Google Fonts)' : 'External Web Fonts (Google Fonts)'}</span>
                   <input
                     type="checkbox"
-                    checked={draftExternal}
-                    onChange={(e) => setDraftExternal(e.target.checked)}
+                    checked={draftFonts}
+                    onChange={(e) => setDraftFonts(e.target.checked)}
+                    className="w-4 h-4 accent-[#1E3A8A] cursor-pointer shrink-0"
+                  />
+                </div>
+                <p className="text-stone-600 leading-relaxed">
+                  {isTr
+                    ? 'Editöryal yazı tipleri yalnızca açık rızanızla (KVKK m.5/1 · GDPR Art. 6/1-a) yüklenir; reddedildiğinde yerel sistem fontları kullanılır.'
+                    : 'Editorial web fonts load strictly after your opt-in consent (GDPR Art. 6(1)(a)); otherwise zero-request local system fonts are used.'}
+                </p>
+              </label>
+
+              <label className="border border-stone-300 bg-[#FBF9F5] p-3 rounded-xs space-y-1 cursor-pointer hover:border-[#1E3A8A] transition-colors">
+                <div className="flex items-center justify-between gap-2 font-mono font-bold text-stone-900">
+                  <span>{isTr ? 'İsteğe Bağlı Harici Telemetri' : 'Optional External Telemetry'}</span>
+                  <input
+                    type="checkbox"
+                    checked={draftTelemetry}
+                    onChange={(e) => setDraftTelemetry(e.target.checked)}
                     className="w-4 h-4 accent-[#1E3A8A] cursor-pointer shrink-0"
                   />
                 </div>
@@ -476,11 +500,16 @@ export const KvkkConsentBanner: React.FC<KvkkConsentBannerProps> = ({
               </label>
             </div>
 
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[11px] font-mono text-stone-500">
+                {isTr
+                  ? 'GDPR Madde 7 & KVKK m.5/1: Her kategori birbirinden bağımsız seçilebilir.'
+                  : 'GDPR Art. 7 & KVKK Art. 5(1): Each category is independently configurable.'}
+              </span>
               <button
                 type="button"
                 onClick={handleSaveCustom}
-                className="px-4 py-2 text-xs font-mono font-bold bg-[#1E3A8A] hover:bg-[#172554] text-white rounded-xs cursor-pointer transition-colors"
+                className="sciphi-btn-press px-4 py-2 text-xs font-mono font-bold bg-[#1E3A8A] hover:bg-[#172554] text-white rounded-xs cursor-pointer transition-colors"
               >
                 {t.savePrefs}
               </button>

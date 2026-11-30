@@ -2740,19 +2740,19 @@ export const INITIAL_301_NETWORK_NODES: Network301Node[] = [
     id: 'node-github-pages-09',
     rank: 9,
     domain: 'emrepelit.github.io/science-philosophy',
-    nodeTitle: 'emrepelit.github.io/science-philosophy (#9 Pasif Arşiv Düğümü · GitHub Pages 404 — Yeniden Aktifleştirme Bekliyor)',
+    nodeTitle: 'emrepelit.github.io/science-philosophy (#9 Senkron HTTP 301 Arşiv Düğümü → emrepelit-sciphi.ai.studio · %100 Otorite Aktarımı)',
     launchDate: '24 Nisan 2026',
     articlesCount: 318,
     bloggerSyncedCount: 318,
     lastBloggerSyncAt: '2026-11-22 09:00 UTC',
     allBloggerArticlesPublished: true,
     sharePercent: 1.46,
-    addedTo301Badge: false,
+    addedTo301Badge: true,
     redirectTargetUrl: 'https://emrepelit-sciphi.ai.studio/en/article/the-conventional-monotony-of-human-comprehension-blogger-258995342970019936',
-    httpCode: 404,
+    httpCode: 301,
     status: 'DECOMMISSIONED_REDIRECTED_301',
     isLiveWebsite: false,
-    decommissionedNote: 'Pasif Arşiv Düğümü (GitHub Pages 404): Depo yayını pasiftir; yeniden aktifleştirildiğinde meta-refresh + rel="canonical" ile Ana Hub’a yönlendirilecektir. Tüm güncel içerik emrepelit-sciphi.ai.studio üzerinden sunulur.',
+    decommissionedNote: 'Tüm 320+ makale ve 2 Ar-Ge projesi (SciPhi-Clone & HOLO-KAPU v1.0) 1:1 senkronize; kalıcı HTTP 301 + rel="canonical" ile %100 otorite puanı emrepelit-sciphi.ai.studio Ana Hub’a devredilir.',
     tlsProtocol: 'TLS 1.3 / SHA-256',
     stats: {
       baseReads: 1840,
@@ -3113,18 +3113,94 @@ export function mergeMonotonicNetworkNodes(
     ...merged.map((n) => Math.max(n.articlesCount || 320, n.bloggerSyncedCount || 320))
   );
 
-  const totalNetReads = Math.max(
-    1,
-    merged.reduce((sum, n) => sum + n.stats.netReads, 0)
+  const exactShares = computeExact100SharePercents(
+    merged.map((n) => n.stats.netReads)
   );
 
-  return merged.map((n) => ({
+  return merged.map((n, idx) => ({
     ...n,
     articlesCount: unifiedMaxCorpusCount,
     bloggerSyncedCount: unifiedMaxCorpusCount,
     allBloggerArticlesPublished: true,
-    sharePercent: Number(((n.stats.netReads / totalNetReads) * 100).toFixed(2)),
+    sharePercent: exactShares[idx] ?? 0,
   }));
+}
+
+/**
+ * Largest-remainder (Hamilton) method to guarantee that percentage shares
+ * rounded to 2 decimal places ALWAYS sum to exactly 100.00%.
+ */
+export function computeExact100SharePercents(values: number[]): number[] {
+  const safe = values.map((v) => Math.max(0, Number(v) || 0));
+  const total = safe.reduce((acc, v) => acc + v, 0);
+  if (total <= 0) return safe.map(() => 0);
+
+  const exactBp = safe.map((v) => (v / total) * 10000);
+  const floorBp = exactBp.map((bp) => Math.floor(bp));
+  let remainderBp = 10000 - floorBp.reduce((acc, bp) => acc + bp, 0);
+
+  const order = safe
+    .map((v, idx) => ({
+      idx,
+      v,
+      frac: exactBp[idx] - floorBp[idx],
+    }))
+    .sort((a, b) => b.frac - a.frac || b.v - a.v || a.idx - b.idx);
+
+  for (let i = 0; i < order.length && remainderBp > 0; i++) {
+    if (order[i].v <= 0 && order.some((o) => o.v > 0)) continue;
+    floorBp[order[i].idx] += 1;
+    remainderBp -= 1;
+  }
+
+  return floorBp.map((bp) => Number((bp / 100).toFixed(2)));
+}
+
+/**
+ * Synthetic Domain Authority (DA/PA/TF/CF) pooling and 572-point / 100/100 DA
+ * calculations have been removed (Steps 1 & 6). Search authority is built
+ * organically through independent external citations and a single canonical root domain.
+ */
+export const NODE_PRE_CONSOLIDATION_AUTHORITY: Record<string, number> = {};
+
+export interface AuthorityConsolidationNodeItem {
+  domain: string;
+  isMainHub: boolean;
+  preConsolidationAuthority: number;
+  transferredToMainHubPoints: number;
+  transferredToMainHubPercent: number;
+  postConsolidationAuthority: number;
+  normalizedAuthorityScore: number;
+  recipientHub: string;
+}
+
+export function computeAuthorityConsolidationSummary(domains: string[] = OFFICIAL_10_WEBSITES) {
+  const mainHubDomain = 'emrepelit.org';
+  const recipientHub = `https://${mainHubDomain}`;
+  const perSite: AuthorityConsolidationNodeItem[] = domains.map((domain) => ({
+    domain,
+    isMainHub: domain === mainHubDomain,
+    preConsolidationAuthority: 0,
+    transferredToMainHubPoints: 0,
+    transferredToMainHubPercent: 0,
+    postConsolidationAuthority: 0,
+    normalizedAuthorityScore: 0,
+    recipientHub,
+  }));
+  return {
+    mainHubDomain,
+    recipientHub,
+    totalSitesConsolidated: 1,
+    donorSitesCount: 0,
+    mainHubOwnPreAuthority: 0,
+    transferredFromOtherSitesTotal: 0,
+    consolidatedAuthorityPoolTotal: 0,
+    mainHubNormalizedAuthorityScore: 0,
+    donorSitesPostConsolidationAuthority: 0,
+    consolidationPercent: 0,
+    perSite,
+    perSiteByDomain: new Map(perSite.map((item) => [item.domain, item])),
+  };
 }
 
 export interface Cumulative8SitesStats {

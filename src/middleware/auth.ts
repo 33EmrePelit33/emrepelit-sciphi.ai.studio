@@ -1,7 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { DecodedIdToken } from 'firebase-admin/auth';
-import { adminAuth } from '../lib/firebase-admin.ts';
-import { getOrCreateUser } from '../db/repository.ts';
+import { getAdminAuth } from '../lib/firebase-admin.ts';
 
 export interface AuthRequest extends Request {
   user?: DecodedIdToken;
@@ -15,9 +14,11 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
 
   const token = authHeader.split('Bearer ')[1];
   try {
+    const adminAuth = await getAdminAuth();
     const decodedToken = await adminAuth.verifyIdToken(token);
     req.user = decodedToken;
     try {
+      const { getOrCreateUser } = await import('../db/repository.ts');
       await getOrCreateUser(
         decodedToken.uid,
         decodedToken.email || '',
@@ -38,6 +39,7 @@ export const optionalAuth = async (req: AuthRequest, _res: Response, next: NextF
   if (authHeader && authHeader.startsWith('Bearer ')) {
     const token = authHeader.split('Bearer ')[1];
     try {
+      const adminAuth = await getAdminAuth();
       const decodedToken = await adminAuth.verifyIdToken(token);
       req.user = decodedToken;
     } catch {

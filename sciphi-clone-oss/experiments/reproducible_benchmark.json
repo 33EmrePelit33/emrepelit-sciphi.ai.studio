@@ -1,0 +1,365 @@
+{
+  "benchmark_version": "0.2.0",
+  "reproducibility_seed": "deterministic-exact-arithmetic",
+  "consciousness_indicator_audit": {
+    "system_name": "SciPhi-Clone OSS Prototype v0.2.0",
+    "total_indicators": 14,
+    "implemented_full": 0,
+    "implemented_partial": 3,
+    "absent": 11,
+    "overall_alignment_ratio": 0.1071,
+    "theory_breakdown": {
+      "AE": 0.0,
+      "AST": 0.0,
+      "GWT": 0.25,
+      "HOT": 0.125,
+      "PP": 0.0,
+      "RPT": 0.0
+    },
+    "epistemic_disclaimer": "Architectural indicator alignment measures functional design parallels with neuroscientific theories (Butlin et al., 2023/2025). It does NOT constitute evidence of phenomenal consciousness, subjective experience, or sentience.",
+    "details": [
+      {
+        "code": "RPT-1",
+        "theory": "RPT",
+        "title": "Algorithmic Recurrence",
+        "score": 0.0,
+        "evidence_note": "Not implemented in current prototype.",
+        "code_reference": "",
+        "primary_reference": "Lamme, V. A. F. (2006). Trends in Cognitive Sciences, 10(11), 494-501."
+      },
+      {
+        "code": "RPT-2",
+        "theory": "RPT",
+        "title": "Integrated Perceptual Representation",
+        "score": 0.0,
+        "evidence_note": "Not implemented in current prototype.",
+        "code_reference": "",
+        "primary_reference": "Lamme, V. A. F. (2010). Cognitive Neuroscience, 1(3), 204-221."
+      },
+      {
+        "code": "GWT-1",
+        "theory": "GWT",
+        "title": "Parallel Specialized Modules",
+        "score": 0.5,
+        "evidence_note": "Separate retrieval, indicator-audit, and quantum verification modules.",
+        "code_reference": "src/sciphi_clone/",
+        "primary_reference": "Baars, B. J. (1988). A Cognitive Theory of Consciousness. Cambridge Univ. Press."
+      },
+      {
+        "code": "GWT-2",
+        "theory": "GWT",
+        "title": "Limited-Capacity Global Workspace",
+        "score": 0.5,
+        "evidence_note": "Top-k hybrid retrieval bottleneck selects bounded context set.",
+        "code_reference": "knowledge_graph.py:retrieve",
+        "primary_reference": "Dehaene, S., & Changeux, J. P. (2011). Neuron, 70(2), 200-227."
+      },
+      {
+        "code": "GWT-3",
+        "theory": "GWT",
+        "title": "Global Broadcast",
+        "score": 0.0,
+        "evidence_note": "Not implemented in current prototype.",
+        "code_reference": "",
+        "primary_reference": "Mashour, G. A., Roelfsema, P., Changeux, J. P., & Dehaene, S. (2020). Neuron, 105(5), 776-798."
+      },
+      {
+        "code": "GWT-4",
+        "theory": "GWT",
+        "title": "State-Dependent Attention",
+        "score": 0.0,
+        "evidence_note": "Not implemented in current prototype.",
+        "code_reference": "",
+        "primary_reference": "Dehaene, S., Lau, H., & Kouider, S. (2017). Science, 358(6362), 486-492."
+      },
+      {
+        "code": "HOT-1",
+        "theory": "HOT",
+        "title": "Generative Perceptual Models",
+        "score": 0.0,
+        "evidence_note": "Not implemented in current prototype.",
+        "code_reference": "",
+        "primary_reference": "Lau, H., & Rosenthal, D. (2011). Trends in Cognitive Sciences, 15(8), 365-373."
+      },
+      {
+        "code": "HOT-2",
+        "theory": "HOT",
+        "title": "Metacognitive Monitoring",
+        "score": 0.5,
+        "evidence_note": "Deterministic verification checks catch physical invariant violations.",
+        "code_reference": "quantum_circuit.py:verify_no_communication_theorem",
+        "primary_reference": "Fleming, S. M. (2020). Neuroscience of Consciousness, 2020(1), niz020."
+      },
+      {
+        "code": "HOT-3",
+        "theory": "HOT",
+        "title": "Belief-Forming & Action-Guiding Agency",
+        "score": 0.0,
+        "evidence_note": "Not implemented in current prototype.",
+        "code_reference": "",
+        "primary_reference": "Brown, R., Lau, H., & LeDoux, J. E. (2019). Trends in Cognitive Sciences, 23(9), 754-768."
+      },
+      {
+        "code": "HOT-4",
+        "theory": "HOT",
+        "title": "Sparse Low-Bandwidth Quality Space",
+        "score": 0.0,
+        "evidence_note": "Not implemented in current prototype.",
+        "code_reference": "",
+        "primary_reference": "Lau, H. (2022). In Consciousness We Trust. Oxford University Press."
+      },
+      {
+        "code": "AST-1",
+        "theory": "AST",
+        "title": "Predictive Model of Attention",
+        "score": 0.0,
+        "evidence_note": "Not implemented in current prototype.",
+        "code_reference": "",
+        "primary_reference": "Graziano, M. S. A. (2019). Rethinking Consciousness. W. W. Norton."
+      },
+      {
+        "code": "PP-1",
+        "theory": "PP",
+        "title": "Hierarchical Prediction-Error Minimization",
+        "score": 0.0,
+        "evidence_note": "No hierarchical predictive-coding neural weights implemented yet.",
+        "code_reference": "",
+        "primary_reference": "Friston, K. (2010). Nature Reviews Neuroscience, 11(2), 127-138."
+      },
+      {
+        "code": "AE-1",
+        "theory": "AE",
+        "title": "Goal-Directed Flexible Agency",
+        "score": 0.0,
+        "evidence_note": "Not implemented in current prototype.",
+        "code_reference": "",
+        "primary_reference": "Butlin, P., et al. (2023/2025). Consciousness in Artificial Intelligence. arXiv:2308.08708."
+      },
+      {
+        "code": "AE-2",
+        "theory": "AE",
+        "title": "Sensorimotor Embodiment Loop",
+        "score": 0.0,
+        "evidence_note": "Not implemented in current prototype.",
+        "code_reference": "",
+        "primary_reference": "Clark, A. (2016). Surfing Uncertainty. Oxford University Press."
+      }
+    ]
+  },
+  "lightrag_neo4j_benchmark": {
+    "total_nodes": 6,
+    "total_edges": 4,
+    "cypher_seed_statements": 13,
+    "query_quantum_foundations": {
+      "query": "quantum entanglement no communication teleportation",
+      "mode": "hybrid",
+      "local_nodes": [
+        {
+          "id": "no-communication-theorem",
+          "name": "No-Communication Theorem (Eberhard 1978)",
+          "community": "Quantum Foundations",
+          "score": 0.6586,
+          "summary": "Local unitary operations on one subsystem of an entangled state leave the remote reduced density matrix invariant, prohibiting faster-than-light causal signaling.",
+          "citations_count": 1
+        },
+        {
+          "id": "bell-inequality",
+          "name": "Bell's Theorem & CHSH Inequalities (Bell 1964)",
+          "community": "Quantum Foundations",
+          "score": 0.4819,
+          "summary": "No local hidden-variable theory can reproduce all statistical predictions of quantum mechanics for entangled states.",
+          "citations_count": 1
+        },
+        {
+          "id": "quantum-teleportation",
+          "name": "Quantum State Teleportation (Bennett et al. 1993)",
+          "community": "Quantum Information",
+          "score": 0.4555,
+          "summary": "Transfers an unknown quantum state using a shared Bell pair plus two classical bits sent at or below light speed.",
+          "citations_count": 1
+        }
+      ],
+      "global_communities": [
+        {
+          "community": "Quantum Foundations",
+          "relevance_score": 1.371,
+          "member_ids": [
+            "bell-inequality",
+            "no-communication-theorem"
+          ]
+        },
+        {
+          "community": "Quantum Information",
+          "relevance_score": 0.6744,
+          "member_ids": [
+            "quantum-teleportation"
+          ]
+        },
+        {
+          "community": "Experimental Relativistic Physics",
+          "relevance_score": 0.2075,
+          "member_ids": [
+            "opera-2012-erratum"
+          ]
+        }
+      ],
+      "supporting_edges": [
+        {
+          "source": "bell-inequality",
+          "target": "no-communication-theorem",
+          "relation": "CONSTRAINED_BY",
+          "weight": 1.0,
+          "evidence": "Non-local correlations violate Bell bounds yet strictly preserve relativistic no-signaling."
+        },
+        {
+          "source": "quantum-teleportation",
+          "target": "no-communication-theorem",
+          "relation": "RESPECTS",
+          "weight": 0.95,
+          "evidence": "Teleportation requires two subluminal classical bits before Bob can reconstruct the state."
+        },
+        {
+          "source": "opera-2012-erratum",
+          "target": "no-communication-theorem",
+          "relation": "CONSISTENT_WITH",
+          "weight": 0.9,
+          "evidence": "Special relativistic light-cone causality remains empirically intact after cable/clock correction."
+        }
+      ],
+      "cypher_equivalent": "CALL db.index.fulltext.queryNodes('sciphi_concept_text', 'quantum entanglement no communication teleportation') YIELD node, score OPTIONAL MATCH (node)-[r]-(nbr:Concept) RETURN node.id, node.community, score, collect(type(r)) AS relations ORDER BY score DESC LIMIT 3;"
+    },
+    "query_opera_erratum": {
+      "query": "OPERA neutrino anomaly causality",
+      "mode": "hybrid",
+      "local_nodes": [
+        {
+          "id": "opera-2012-erratum",
+          "name": "OPERA 2011-2012 Neutrino Timing Erratum",
+          "community": "Experimental Relativistic Physics",
+          "score": 0.681,
+          "summary": "The 2011 superluminal neutrino anomaly was traced to a loose fiber-optic cable and oscillator drift, confirming v <= c.",
+          "citations_count": 1
+        }
+      ],
+      "global_communities": [
+        {
+          "community": "Experimental Relativistic Physics",
+          "relevance_score": 0.681,
+          "member_ids": [
+            "opera-2012-erratum"
+          ]
+        },
+        {
+          "community": "Quantum Foundations",
+          "relevance_score": 0.2145,
+          "member_ids": [
+            "bell-inequality",
+            "no-communication-theorem"
+          ]
+        }
+      ],
+      "supporting_edges": [
+        {
+          "source": "opera-2012-erratum",
+          "target": "no-communication-theorem",
+          "relation": "CONSISTENT_WITH",
+          "weight": 0.9,
+          "evidence": "Special relativistic light-cone causality remains empirically intact after cable/clock correction."
+        }
+      ],
+      "cypher_equivalent": "CALL db.index.fulltext.queryNodes('sciphi_concept_text', 'OPERA neutrino anomaly causality') YIELD node, score OPTIONAL MATCH (node)-[r]-(nbr:Concept) RETURN node.id, node.community, score, collect(type(r)) AS relations ORDER BY score DESC LIMIT 2;"
+    }
+  },
+  "quantum_openqasm_benchmark": {
+    "bell_phi_plus": {
+      "name": "Bell State |Phi+>",
+      "num_qubits": 2,
+      "openqasm3": "OPENQASM 3.0;\ninclude \"stdgates.inc\";\nqubit[2] q;\nbit[2] c;\nh q[0];\ncx q[0], q[1];\nc = measure q;",
+      "probabilities": {
+        "00": 0.5,
+        "11": 0.5
+      },
+      "physics_note": "Produces maximally correlated outcomes P(00)=0.5, P(11)=0.5. Each individual marginal remains P(0)=0.5, P(1)=0.5 regardless of remote operations.",
+      "qiskit_available": false
+    },
+    "ghz_3": {
+      "name": "3-Qubit GHZ State",
+      "num_qubits": 3,
+      "openqasm3": "OPENQASM 3.0;\ninclude \"stdgates.inc\";\nqubit[3] q;\nbit[3] c;\nh q[0];\ncx q[0], q[1];\ncx q[0], q[2];\nc = measure q;",
+      "probabilities": {
+        "000": 0.5,
+        "111": 0.5
+      },
+      "physics_note": "Multipartite entangled state demonstrating non-classical GHZ correlations without superluminal signaling.",
+      "qiskit_available": false
+    },
+    "teleportation": {
+      "name": "Quantum Teleportation (with Classical 2-Bit Channel)",
+      "num_qubits": 3,
+      "openqasm3": "OPENQASM 3.0;\ninclude \"stdgates.inc\";\nqubit[3] q;\nbit[2] c_alice;\nbit c_bob;\nry(1.047198) q[0];\nh q[1];\ncx q[1], q[2];\ncx q[0], q[1];\nh q[0];\nc_alice[0] = measure q[0];\nc_alice[1] = measure q[1];\n// Subluminal classical communication (2 bits) required for state recovery:\nif (c_alice[1] == 1) x q[2];\nif (c_alice[0] == 1) z q[2];\nc_bob = measure q[2];",
+      "probabilities": {
+        "000": 0.1875,
+        "001": 0.0625,
+        "010": 0.0625,
+        "011": 0.1875,
+        "100": 0.1875,
+        "101": 0.0625,
+        "110": 0.0625,
+        "111": 0.1875
+      },
+      "physics_note": "Quantum teleportation transfers a quantum state only AFTER Alice sends 2 classical bits to Bob at speed <= c. Without classical bits, Bob's state is maximally mixed (I/2).",
+      "qiskit_available": false
+    },
+    "no_communication_proof": {
+      "theorem": "No-Communication Theorem (Eberhard 1978; Ghirardi et al. 1980)",
+      "entangled_state": "|Phi+> = (|00> + |11>) / sqrt(2)",
+      "max_delta_across_all_remote_unitaries": 1.1102230246251565e-16,
+      "no_signaling_verified": true,
+      "checks": [
+        {
+          "remote_unitary": "X_B",
+          "max_density_matrix_delta": 0.0,
+          "alice_p0": 0.5,
+          "alice_p1": 0.5,
+          "invariant": true
+        },
+        {
+          "remote_unitary": "Y_B",
+          "max_density_matrix_delta": 0.0,
+          "alice_p0": 0.5,
+          "alice_p1": 0.5,
+          "invariant": true
+        },
+        {
+          "remote_unitary": "Z_B",
+          "max_density_matrix_delta": 0.0,
+          "alice_p0": 0.5,
+          "alice_p1": 0.5,
+          "invariant": true
+        },
+        {
+          "remote_unitary": "H_B",
+          "max_density_matrix_delta": 0.0,
+          "alice_p0": 0.5,
+          "alice_p1": 0.5,
+          "invariant": true
+        },
+        {
+          "remote_unitary": "Ry(0.73)_B",
+          "max_density_matrix_delta": 0.0,
+          "alice_p0": 0.5,
+          "alice_p1": 0.5,
+          "invariant": true
+        },
+        {
+          "remote_unitary": "Ry(2.11)_B",
+          "max_density_matrix_delta": 0.0,
+          "alice_p0": 0.5,
+          "alice_p1": 0.5,
+          "invariant": true
+        }
+      ]
+    }
+  },
+  "sha256_integrity_digest": "04613a76c1cb84814df2a793a6f22f662591788b8879eec6f8e3255f1abf752f"
+}

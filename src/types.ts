@@ -53,11 +53,22 @@ export interface ArticleSimulationSpec {
   parameters: SimulationParameter[];
 }
 
+export type EditorialTrack = 'philosophy-kalam' | 'technical-simulation';
+
+export type FactualAuditStatus =
+  | 'peer-reviewed-aligned'
+  | 'corrected-erratum'
+  | 'philosophical-essay';
+
 export interface Article {
   id: string;
   slug: string;
   sourceLang?: LanguageCode;
   workClusterId?: string;
+  editorialTrack?: EditorialTrack;
+  factualAuditStatus?: FactualAuditStatus;
+  factualCorrectionNote?: LocalizedText;
+  verifiedDoi?: string;
   category:
     | 'Kuantum Fiziği'
     | 'Kozmoloji & Holografi'
@@ -199,6 +210,9 @@ export interface ArticleStatsBoost {
   videoCompletions?: number;
   maxVideoPositionSec?: number;
   videoDurationSec?: number;
+  simulatorRuns?: number;
+  audioMinutes?: number;
+  pdfDownloads?: number;
 }
 
 export interface SiteMeasuredAnalytics {
